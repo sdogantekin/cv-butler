@@ -5,7 +5,7 @@ import { resumes, analyses } from "@/db/schema";
 import { ResumeUploadSchema } from "@/lib/schemas/upload";
 import { ParsedResumeSchema } from "@/lib/schemas/resume";
 import { AtsScoreResultSchema } from "@/lib/schemas/analysis";
-import { checkAndConsumeAction } from "@/lib/rate-limit";
+import { checkAndConsumeAction, refundAction } from "@/lib/rate-limit";
 import { extractResumeText } from "@/lib/parsers/resume-file";
 import { graph } from "@/lib/graph";
 import { getLocale } from "@/lib/i18n/locale-cookie";
@@ -48,6 +48,7 @@ export async function POST(request: Request) {
 
   const result = await graph.invoke({ resumeText, locale });
   if (!result.parsedResume || !result.atsScore) {
+    await refundAction(rateLimit.usageId);
     return errorResponse(dict, "analysis_failed", 502, { details: result.errors });
   }
 

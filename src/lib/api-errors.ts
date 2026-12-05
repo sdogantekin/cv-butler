@@ -36,6 +36,11 @@ function isApiErrorCode(value: unknown): value is ApiErrorCode {
 // if a check somehow has no message) as well as our own literal codes —
 // anything that isn't a recognized code falls back to "invalid_request"
 // rather than ever leaking raw validation text to the client.
+//
+// `extra.details` (raw error strings from the graph nodes) is for debugging
+// only: it is logged server-side as a short summary and included in the JSON
+// body only outside production, so provider messages and request ids are never
+// shown to end users.
 export function errorResponse(
   dict: Dictionary,
   code: ApiErrorCode | string | undefined,
@@ -43,5 +48,32 @@ export function errorResponse(
   extra?: Record<string, unknown>,
 ) {
   const resolved = isApiErrorCode(code) ? code : "invalid_request";
-  return NextResponse.json({ error: dict.errors[resolved], ...extra }, { status });
+  const { details, ...rest } = extra ?? {};
+  if (Array.isArray(details) && details.length > 0) {
+    console.error(`[api] ${resolved} (${status}):`, details.map((d) => summarizeErrorDetail(String(d))).join(" | "));
+  }
+  const exposeDetails = process.env.NODE_ENV !== "production" && details !== undefined;
+  return NextResponse.json(
+    { error: dict.errors[resolved], ...rest, ...(exposeDetails ? { details } : {}) },
+    { status },
+  );
+}
+
+// Reduces a node error string ("extract: 404 {...provider JSON...}") to its
+// stage plus, for provider API errors, the HTTP status, error type and the
+// provider's own message. Anything else is reduced to the stage alone: other
+// errors (for example a failed structured-output parse) can embed the model's
+// output, which may contain resume content that must never be logged.
+export function summarizeErrorDetail(detail: string): string {
+  const stage = detail.match(/^(\w+):/)?.[1] ?? "unknown";
+  const provider = detail.match(/^\w+: (\d{3}) (\{[\s\S]*\})/);
+  if (!provider) return `${stage}: (no provider error)`;
+  try {
+    const body = JSON.parse(provider[2].split("\n")[0]);
+    const type = body?.error?.type ?? "unknown_type";
+    const message = String(body?.error?.message ?? "").slice(0, 200);
+    return `${stage}: ${provider[1]} ${type}${message ? ` - ${message}` : ""}`;
+  } catch {
+    return `${stage}: ${provider[1]} (unparsed provider error)`;
+  }
 }

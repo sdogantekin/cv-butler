@@ -10,16 +10,18 @@ vi.mock("@/lib/env", () => ({
 
 const { db } = await import("@/db");
 const { users, actionUsage } = await import("@/db/schema");
-const { checkAndConsumeAction } = await import("./rate-limit");
+const { checkAndConsumeAction, refundAction } = await import("./rate-limit");
 
 const USER_A = "test-user-a";
 const USER_B = "test-user-b";
+const USER_C = "test-user-c";
 
 beforeAll(async () => {
   migrate(db, { migrationsFolder: "./src/db/migrations" });
   await db.insert(users).values([
     { id: USER_A, email: "a@example.com" },
     { id: USER_B, email: "b@example.com" },
+    { id: USER_C, email: "c@example.com" },
   ]);
 });
 
@@ -47,5 +49,25 @@ describe("checkAndConsumeAction", () => {
     const result = await checkAndConsumeAction(USER_B, "ats_score");
     expect(result.allowed).toBe(true);
     if (result.allowed) expect(result.remaining).toBe(DAILY_ACTION_LIMIT - 1);
+  });
+});
+
+describe("refundAction", () => {
+  it("gives a consumed action back so a failed request does not cost the user", async () => {
+    for (let i = 0; i < DAILY_ACTION_LIMIT; i++) {
+      const result = await checkAndConsumeAction(USER_C, "ats_score");
+      expect(result.allowed).toBe(true);
+      if (i === DAILY_ACTION_LIMIT - 1 && result.allowed) {
+        expect((await checkAndConsumeAction(USER_C, "ats_score")).allowed).toBe(false);
+        await refundAction(result.usageId);
+      }
+    }
+
+    const afterRefund = await checkAndConsumeAction(USER_C, "ats_score");
+    expect(afterRefund.allowed).toBe(true);
+  });
+
+  it("never throws, even for an id that does not exist", async () => {
+    await expect(refundAction("no-such-row")).resolves.toBeUndefined();
   });
 });

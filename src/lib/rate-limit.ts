@@ -5,7 +5,11 @@ import { env } from "@/lib/env";
 
 export type ActionType = (typeof actionUsage.$inferInsert)["actionType"];
 
-export type RateLimitResult = { allowed: true; remaining: number } | { allowed: false };
+// `usageId` identifies the log row this call inserted, so a route can give the
+// action back (refundAction) if the work it was for fails on our side.
+export type RateLimitResult =
+  | { allowed: true; remaining: number; usageId: string }
+  | { allowed: false };
 
 function startOfTodayUTC(): Date {
   const now = new Date();
@@ -32,7 +36,22 @@ export async function checkAndConsumeAction(
     return { allowed: false };
   }
 
-  await db.insert(actionUsage).values({ userId, actionType });
+  const [{ id: usageId }] = await db
+    .insert(actionUsage)
+    .values({ userId, actionType })
+    .returning({ id: actionUsage.id });
 
-  return { allowed: true, remaining: env.DAILY_ACTION_LIMIT - count - 1 };
+  return { allowed: true, remaining: env.DAILY_ACTION_LIMIT - count - 1, usageId };
+}
+
+// Gives back an action consumed by checkAndConsumeAction when the request then
+// fails for a reason that is not the user's fault (a provider outage, a model
+// error). Never throws: a failed refund must not turn the original error
+// response into a different one.
+export async function refundAction(usageId: string): Promise<void> {
+  try {
+    await db.delete(actionUsage).where(eq(actionUsage.id, usageId));
+  } catch (err) {
+    console.error("[rate-limit] could not refund action", usageId, err instanceof Error ? err.message : err);
+  }
 }

@@ -9,7 +9,7 @@ import {
 } from "@/lib/schemas/upload";
 import { ParsedResumeSchema } from "@/lib/schemas/resume";
 import { InterviewPrepResultSchema } from "@/lib/schemas/analysis";
-import { checkAndConsumeAction } from "@/lib/rate-limit";
+import { checkAndConsumeAction, refundAction } from "@/lib/rate-limit";
 import { extractResumeText } from "@/lib/parsers/resume-file";
 import { extractNode } from "@/lib/graph/nodes/extract";
 import { interviewPrepGraph } from "@/lib/graph/interview";
@@ -69,6 +69,7 @@ export async function POST(request: Request) {
 
   const extracted = await extractNode({ resumeText });
   if (!extracted.parsedResume) {
+    await refundAction(rateLimit.usageId);
     return errorResponse(dict, "resume_parsing_failed", 502, { details: extracted.errors });
   }
   const parsedResume = ParsedResumeSchema.parse(extracted.parsedResume);
@@ -81,6 +82,7 @@ export async function POST(request: Request) {
     locale,
   });
   if (!run.result) {
+    await refundAction(rateLimit.usageId);
     return errorResponse(dict, "interview_prep_failed", 502, { details: run.errors });
   }
   const interviewPrep = InterviewPrepResultSchema.parse(run.result);

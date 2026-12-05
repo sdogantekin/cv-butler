@@ -5,7 +5,7 @@ import { resumes, analyses } from "@/db/schema";
 import { ResumeUploadSchema, JdMatchRequestSchema } from "@/lib/schemas/upload";
 import { ParsedResumeSchema } from "@/lib/schemas/resume";
 import { JdMatchResultSchema, type JdMatchResult } from "@/lib/schemas/analysis";
-import { checkAndConsumeAction } from "@/lib/rate-limit";
+import { checkAndConsumeAction, refundAction } from "@/lib/rate-limit";
 import { extractResumeText } from "@/lib/parsers/resume-file";
 import { extractNode } from "@/lib/graph/nodes/extract";
 import { matchDiffNode } from "@/lib/graph/nodes/match-diff";
@@ -87,6 +87,7 @@ export async function POST(request: Request) {
 
   const extracted = await extractNode({ resumeText });
   if (!extracted.parsedResume) {
+    await refundAction(rateLimit.usageId);
     return errorResponse(dict, "resume_parsing_failed", 502, { details: extracted.errors });
   }
   const parsedResume = ParsedResumeSchema.parse(extracted.parsedResume);
@@ -108,6 +109,7 @@ export async function POST(request: Request) {
     locale,
   });
   if (!result.jdMatch) {
+    await refundAction(rateLimit.usageId);
     return errorResponse(dict, "analysis_failed", 502, { details: result.errors });
   }
   const jdMatch = JdMatchResultSchema.parse(result.jdMatch);
@@ -124,6 +126,7 @@ export async function POST(request: Request) {
   if (previousJdMatch) {
     const diffResult = await matchDiffNode({ before: previousJdMatch, after: jdMatch, locale });
     if (!("matchDiff" in diffResult)) {
+      await refundAction(rateLimit.usageId);
       return errorResponse(dict, "comparison_failed", 502, { details: diffResult.errors });
     }
     matchDiff = diffResult.matchDiff;

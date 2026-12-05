@@ -4,7 +4,7 @@ import { db } from "@/db";
 import { resumes, analyses } from "@/db/schema";
 import { ResumeUploadSchema, CoverLetterRequestSchema } from "@/lib/schemas/upload";
 import { ParsedResumeSchema } from "@/lib/schemas/resume";
-import { checkAndConsumeAction } from "@/lib/rate-limit";
+import { checkAndConsumeAction, refundAction } from "@/lib/rate-limit";
 import { extractResumeText } from "@/lib/parsers/resume-file";
 import { extractNode } from "@/lib/graph/nodes/extract";
 import { copywriterNode } from "@/lib/graph/nodes/copywriter";
@@ -58,6 +58,7 @@ export async function POST(request: Request) {
 
   const extracted = await extractNode({ resumeText });
   if (!extracted.parsedResume) {
+    await refundAction(rateLimit.usageId);
     return errorResponse(dict, "resume_parsing_failed", 502, { details: extracted.errors });
   }
   const parsedResume = ParsedResumeSchema.parse(extracted.parsedResume);
@@ -75,6 +76,7 @@ export async function POST(request: Request) {
   const jobDescriptionText = jd.data ?? null;
   const written = await copywriterNode({ parsedResume, jobDescriptionText, locale });
   if (!("coverLetter" in written)) {
+    await refundAction(rateLimit.usageId);
     return errorResponse(dict, "generation_failed", 502, { details: written.errors });
   }
   const { coverLetter } = written;

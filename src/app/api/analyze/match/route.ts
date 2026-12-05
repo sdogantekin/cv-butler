@@ -6,7 +6,7 @@ import { resumes, analyses } from "@/db/schema";
 import { JdMatchRequestSchema } from "@/lib/schemas/upload";
 import { ParsedResumeSchema } from "@/lib/schemas/resume";
 import { JdMatchResultSchema } from "@/lib/schemas/analysis";
-import { checkAndConsumeAction } from "@/lib/rate-limit";
+import { checkAndConsumeAction, refundAction } from "@/lib/rate-limit";
 import { graph } from "@/lib/graph";
 import { getLocale } from "@/lib/i18n/locale-cookie";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
@@ -52,6 +52,7 @@ export async function POST(request: Request) {
     locale,
   });
   if (!result.jdMatch) {
+    await refundAction(rateLimit.usageId);
     return errorResponse(dict, "analysis_failed", 502, { details: result.errors });
   }
 
