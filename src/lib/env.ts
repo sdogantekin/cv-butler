@@ -9,7 +9,7 @@ export const env = createEnv({
 
     LLM_PROVIDER: z.enum(["anthropic", "qwen", "openai", "deepseek", "gemini"]).default("anthropic"),
     ANTHROPIC_API_KEY: z.string().min(1).optional(),
-    ANTHROPIC_MODEL: z.string().default("claude-sonnet-4-5"),
+    ANTHROPIC_MODEL: z.string().default("claude-sonnet-4-6"),
     QWEN_API_KEY: z.string().optional(),
     QWEN_BASE_URL: z.string().optional(),
     QWEN_MODEL: z.string().optional(),
