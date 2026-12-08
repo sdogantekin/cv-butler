@@ -1,5 +1,6 @@
 import { Separator } from "@/components/ui/separator";
 import { LogoIcon } from "@/components/logo-icon";
+import { APP_VERSION, COMMIT_SHA } from "@/lib/version";
 import type { Dictionary } from "@/lib/i18n/get-dictionary";
 
 export function Footer({ dict }: { dict: Dictionary["landing"] }) {
@@ -74,7 +75,12 @@ export function Footer({ dict }: { dict: Dictionary["landing"] }) {
         </div>
       </div>
       <Separator className="mx-auto mt-8 max-w-6xl" />
-      <p className="mx-auto mt-6 max-w-6xl text-sm text-muted-foreground">{dict.footer.copyright}</p>
+      <div className="mx-auto mt-6 flex max-w-6xl flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
+        <p>{dict.footer.copyright}</p>
+        <p className="font-mono text-xs">
+          v{APP_VERSION} · {COMMIT_SHA}
+        </p>
+      </div>
     </footer>
   );
 }

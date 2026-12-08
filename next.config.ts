@@ -1,6 +1,14 @@
 import type { NextConfig } from "next";
+import pkg from "./package.json";
 
 const nextConfig: NextConfig = {
+  // Build-time version info, shown in the landing footer and at /api/version
+  // so a deployment can be verified. VERCEL_GIT_COMMIT_SHA is set by Vercel.
+  env: {
+    NEXT_PUBLIC_APP_VERSION: pkg.version,
+    NEXT_PUBLIC_COMMIT_SHA: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? "dev",
+    NEXT_PUBLIC_BUILD_TIME: new Date().toISOString(),
+  },
   // pdf-parse's pdfjs-dist dependency does dynamic worker-file loading at
   // runtime; bundling it breaks that file lookup ("Setting up fake worker
   // failed: Cannot find module .../pdf.worker.mjs"). Leaving it unbundled
