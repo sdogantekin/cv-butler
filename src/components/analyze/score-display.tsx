@@ -3,6 +3,7 @@ import { Progress } from "@/components/ui/progress";
 import type { AtsScoreResult, Recommendation } from "@/lib/schemas/analysis";
 import type { Dictionary } from "@/lib/i18n/get-dictionary";
 import { formatMessage } from "@/lib/i18n/format-message";
+import { getAtsVerdict } from "@/lib/scoring/verdict";
 
 export function ScoreDisplay({
   atsScore,
@@ -19,10 +20,21 @@ export function ScoreDisplay({
       <p className="mb-6 text-sm text-muted-foreground">{dict.resultSubtitle}</p>
 
       <div className="rounded-xl border p-6">
-        <div className="text-lg font-bold">
-          {formatMessage(dict.scoreLabel, { score: atsScore.overallScore })}
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="text-lg font-bold">
+            {formatMessage(dict.scoreLabel, { score: atsScore.overallScore })}
+          </div>
+          <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold">
+            {dict.verdicts[getAtsVerdict(atsScore.overallScore)]}
+          </span>
         </div>
         <Progress value={atsScore.overallScore} className="mt-4" />
+        {atsScore.summary && (
+          <div className="mt-5 border-t pt-4">
+            <h3 className="mb-1.5 text-sm font-bold">{dict.summaryTitle}</h3>
+            <p className="text-sm leading-relaxed text-muted-foreground">{atsScore.summary}</p>
+          </div>
+        )}
       </div>
 
       <h3 className="mt-8 mb-4 text-base font-bold">{dict.categoryBreakdown}</h3>

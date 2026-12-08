@@ -16,6 +16,9 @@ export type Recommendation = z.infer<typeof RecommendationSchema>;
 // `categories` computed in code — see src/lib/scoring/ats-checks.ts.
 export const AtsScoreResultSchema = z.object({
   overallScore: z.number().min(0).max(100),
+  // Written by the Recommend node once recommendations exist; optional so
+  // analyses stored before this field existed still parse.
+  summary: z.string().optional(),
   categories: z.array(
     z.object({
       name: z.string(),

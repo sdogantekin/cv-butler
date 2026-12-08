@@ -99,7 +99,8 @@ vi.mock("@/lib/llm/provider", () => ({
             return { dimensions: FAKE_JD_DIMENSIONS, hardConstraints: [] };
           }
           if (keys.includes("recommendations")) {
-            return { recommendations: [{ category: "Test", message: "Looks good.", severity: "minor" }] };
+            const recommendations = [{ category: "Test", message: "Looks good.", severity: "minor" }];
+            return keys.includes("summary") ? { recommendations, summary: "  Fake summary.  " } : { recommendations };
           }
           throw new Error(`Unexpected schema shape in test: ${keys.join(", ")}`);
         },
@@ -121,6 +122,7 @@ describe("graph routing", () => {
     expect(extractMock).toHaveBeenCalledOnce();
     expect(matchMock).not.toHaveBeenCalled();
     expect(result.recommendations.length).toBeGreaterThan(0);
+    expect(result.atsSummary).toBe("Fake summary.");
   });
 
   it("match-only entry (parsedResume + jobDescriptionText) runs match -> recommend, never extract/score", async () => {

@@ -31,6 +31,7 @@ export const GraphState = Annotation.Root({
     reducer: (existing, update) => existing.concat(update),
     default: () => [],
   }),
+  atsSummary: overwritable<string | null>(),
   errors: Annotation<string[]>({
     reducer: (existing, update) => existing.concat(update),
     default: () => [],

@@ -241,6 +241,8 @@ export const tr: Dictionary = {
       resultTitle: "ATS Puanınız",
       resultSubtitle: "Özgeçmişiniz kategori kategori nasıl puanlandı.",
       scoreLabel: "ATS Puanı: {score}/100",
+      summaryTitle: "Özet",
+      verdicts: { strong: "Güçlü", good: "İyi", needsWork: "Geliştirilmeli", poor: "Zayıf" },
       categoryBreakdown: "Kategori dökümü",
       recommendations: "Öneriler",
       categoryNames: {

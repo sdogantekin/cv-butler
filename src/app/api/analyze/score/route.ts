@@ -53,7 +53,10 @@ export async function POST(request: Request) {
   }
 
   const parsedResume = ParsedResumeSchema.parse(result.parsedResume);
-  const atsScore = AtsScoreResultSchema.parse(result.atsScore);
+  const atsScore = AtsScoreResultSchema.parse({
+    ...result.atsScore,
+    ...(result.atsSummary ? { summary: result.atsSummary } : {}),
+  });
 
   const [resume] = await db
     .insert(resumes)

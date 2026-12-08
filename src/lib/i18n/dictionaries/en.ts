@@ -239,6 +239,8 @@ export const en = {
       resultTitle: "Your ATS Score",
       resultSubtitle: "Here's how your resume scored, category by category.",
       scoreLabel: "ATS Score: {score}/100",
+      summaryTitle: "Summary",
+      verdicts: { strong: "Strong", good: "Good", needsWork: "Needs work", poor: "Poor" },
       categoryBreakdown: "Category breakdown",
       recommendations: "Recommendations",
       categoryNames: {

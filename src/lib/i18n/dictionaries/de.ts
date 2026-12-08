@@ -241,6 +241,8 @@ export const de: Dictionary = {
       resultTitle: "Ihr ATS-Score",
       resultSubtitle: "So hat Ihr Lebenslauf abgeschnitten, Kategorie für Kategorie.",
       scoreLabel: "ATS-Score: {score}/100",
+      summaryTitle: "Zusammenfassung",
+      verdicts: { strong: "Stark", good: "Gut", needsWork: "Verbesserungsbedarf", poor: "Schwach" },
       categoryBreakdown: "Kategorie-Aufschlüsselung",
       recommendations: "Empfehlungen",
       categoryNames: {
