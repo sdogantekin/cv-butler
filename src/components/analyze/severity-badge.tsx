@@ -10,6 +10,6 @@ export function SeverityBadge({
   dict: Dictionary["severity"];
 }) {
   if (severity === "critical") return <Badge variant="destructive">{dict.critical}</Badge>;
-  if (severity === "moderate") return <Badge variant="outline">{dict.moderate}</Badge>;
+  if (severity === "moderate") return <Badge variant="warning">{dict.moderate}</Badge>;
   return <Badge variant="outline">{dict.minor}</Badge>;
 }

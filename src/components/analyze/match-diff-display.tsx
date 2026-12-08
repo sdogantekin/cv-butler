@@ -6,7 +6,7 @@ import type { Dictionary } from "@/lib/i18n/get-dictionary";
 function DeltaBadge({ delta }: { delta: number }) {
   const sign = delta > 0 ? "+" : "";
   return (
-    <Badge variant={delta > 0 ? "secondary" : delta < 0 ? "destructive" : "outline"}>
+    <Badge variant={delta > 0 ? "success" : delta < 0 ? "destructive" : "outline"}>
       {sign}
       {delta}
     </Badge>

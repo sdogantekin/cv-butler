@@ -1,6 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import { getScoreTone } from "@/components/analyze/score-tone";
 import { SeverityBadge } from "@/components/analyze/severity-badge";
 import { SEVERITY_LEVELS, type Gap, type JdMatchResult, type Recommendation } from "@/lib/schemas/analysis";
 import type { Dictionary } from "@/lib/i18n/get-dictionary";
@@ -31,7 +32,11 @@ export function MatchDisplay({
     <div>
       <div className="rounded-xl border p-6">
         <div className="text-lg font-bold">{formatMessage(dict.scoreLabel, { score: jdMatch.overallScore })}</div>
-        <Progress value={jdMatch.overallScore} className="mt-4" />
+        <Progress
+          value={jdMatch.overallScore}
+          className="mt-4"
+          indicatorClassName={getScoreTone(jdMatch.overallScore).bar}
+        />
         {hasUnmetConstraint && (
           <p className="mt-3 text-sm text-destructive">{dict.unmetConstraintWarning}</p>
         )}
@@ -44,7 +49,7 @@ export function MatchDisplay({
             <ul className="flex flex-col gap-2">
               {jdMatch.hardConstraints.map((constraint, i) => (
                 <li key={i} className="flex items-start gap-2 text-sm">
-                  <Badge variant={constraint.met ? "secondary" : "destructive"}>
+                  <Badge variant={constraint.met ? "success" : "destructive"}>
                     {constraint.met ? dict.met : dict.notMet}
                   </Badge>
                   <span>

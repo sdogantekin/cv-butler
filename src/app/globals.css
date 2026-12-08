@@ -33,6 +33,10 @@
   --color-muted: var(--muted);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-secondary: var(--secondary);
+  --color-score-strong: var(--score-strong);
+  --color-score-good: var(--score-good);
+  --color-score-fair: var(--score-fair);
+  --color-score-poor: var(--score-poor);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
   --color-popover-foreground: var(--popover-foreground);
@@ -64,6 +68,12 @@
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
+  /* Status tones: strong/good/fair/poor. "poor" is a soft coral on purpose,
+     true red is reserved for blocking issues (--destructive). */
+  --score-strong: oklch(0.52 0.14 152);
+  --score-good: oklch(0.54 0.11 195);
+  --score-fair: oklch(0.55 0.12 70);
+  --score-poor: oklch(0.58 0.15 38);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
@@ -99,6 +109,10 @@
   --accent: oklch(0.269 0 0);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
+  --score-strong: oklch(0.74 0.15 152);
+  --score-good: oklch(0.74 0.11 195);
+  --score-fair: oklch(0.8 0.14 80);
+  --score-poor: oklch(0.74 0.14 40);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);

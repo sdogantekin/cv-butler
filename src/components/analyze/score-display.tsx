@@ -4,6 +4,7 @@ import type { AtsScoreResult, Recommendation } from "@/lib/schemas/analysis";
 import type { Dictionary } from "@/lib/i18n/get-dictionary";
 import { formatMessage } from "@/lib/i18n/format-message";
 import { getAtsVerdict } from "@/lib/scoring/verdict";
+import { getScoreTone } from "./score-tone";
 
 export function ScoreDisplay({
   atsScore,
@@ -24,11 +25,17 @@ export function ScoreDisplay({
           <div className="text-lg font-bold">
             {formatMessage(dict.scoreLabel, { score: atsScore.overallScore })}
           </div>
-          <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold">
+          <span
+            className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${getScoreTone(atsScore.overallScore).pill}`}
+          >
             {dict.verdicts[getAtsVerdict(atsScore.overallScore)]}
           </span>
         </div>
-        <Progress value={atsScore.overallScore} className="mt-4" />
+        <Progress
+          value={atsScore.overallScore}
+          className="mt-4"
+          indicatorClassName={getScoreTone(atsScore.overallScore).bar}
+        />
         {atsScore.summary && (
           <div className="mt-5 border-t pt-4">
             <h3 className="mb-1.5 text-sm font-bold">{dict.summaryTitle}</h3>
@@ -50,7 +57,11 @@ export function ScoreDisplay({
                   {category.score}/100
                 </span>
               </div>
-              <Progress value={category.score} className="h-1.5" />
+              <Progress
+                value={category.score}
+                className="h-1.5"
+                indicatorClassName={getScoreTone(category.score).bar}
+              />
               <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
                 {category.feedback}
               </p>
