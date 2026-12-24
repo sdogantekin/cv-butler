@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { en } from "@/lib/i18n/dictionaries/en";
+import { docx, DOCX_MIME } from "@/lib/layout/fixtures";
 
 // The real parsers run against real bytes; auth, the database, the rate limit
 // and the LLM are mocked.
@@ -46,9 +47,10 @@ function textlessPdf(): Buffer {
   return Buffer.from(pdf);
 }
 
-function upload(bytes: Buffer) {
+function upload(bytes: Buffer, type = "application/pdf") {
+  const name = type === DOCX_MIME ? "resume.docx" : "resume.pdf";
   const form = new FormData();
-  form.append("resume", new File([new Uint8Array(bytes)], "resume.pdf", { type: "application/pdf" }));
+  form.append("resume", new File([new Uint8Array(bytes)], name, { type }));
   form.append("jobDescriptionText", "TypeScript developer");
   return new Request("http://localhost/api/analyze", { method: "POST", body: form });
 }
@@ -80,6 +82,16 @@ describe.each(ROUTES)("%s route with an unreadable resume", (_name, post) => {
 
     expect(response.status).toBe(422);
     expect((await response.json()).error).toBe((en.errors as Record<string, string>).resume_no_text);
+    expect(refundAction).toHaveBeenCalledWith("usage-1");
+    expect(getChatModel).not.toHaveBeenCalled();
+  });
+
+  it("rejects a DOCX that decompresses past the size cap", async () => {
+    const bomb = await docx({ padding: 60 * 1024 * 1024 });
+    const response = await post(upload(bomb, DOCX_MIME));
+
+    expect(response.status).toBe(422);
+    expect((await response.json()).error).toBe(en.errors.resume_parsing_failed);
     expect(refundAction).toHaveBeenCalledWith("usage-1");
     expect(getChatModel).not.toHaveBeenCalled();
   });
