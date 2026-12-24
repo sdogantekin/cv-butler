@@ -6,7 +6,7 @@ import { ResumeUploadSchema, JdMatchRequestSchema } from "@/lib/schemas/upload";
 import { ParsedResumeSchema } from "@/lib/schemas/resume";
 import { JdMatchResultSchema, type JdMatchResult } from "@/lib/schemas/analysis";
 import { checkAndConsumeAction, refundAction } from "@/lib/rate-limit";
-import { extractResumeText } from "@/lib/parsers/resume-file";
+import { extractResumeText, ResumeReadError } from "@/lib/parsers/resume-file";
 import { extractNode } from "@/lib/graph/nodes/extract";
 import { matchDiffNode } from "@/lib/graph/nodes/match-diff";
 import { graph } from "@/lib/graph";
@@ -83,7 +83,14 @@ export async function POST(request: Request) {
   }
 
   const buffer = Buffer.from(await file.arrayBuffer());
-  const resumeText = await extractResumeText(buffer, upload.data.mimeType);
+  let resumeText: string;
+  try {
+    resumeText = await extractResumeText(buffer, upload.data.mimeType);
+  } catch (err) {
+    await refundAction(rateLimit.usageId);
+    if (!(err instanceof ResumeReadError)) throw err;
+    return errorResponse(dict, err.code, 422);
+  }
 
   const extracted = await extractNode({ resumeText });
   if (!extracted.parsedResume) {

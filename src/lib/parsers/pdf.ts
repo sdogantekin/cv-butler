@@ -4,8 +4,13 @@ import { PDFParse } from "pdf-parse";
 export async function extractTextFromPdf(buffer: Buffer): Promise<string> {
   const parser = new PDFParse({ data: buffer });
   try {
-    const { text } = await parser.getText();
-    return text.trim();
+    // Join the pages ourselves: the combined `text` adds "-- 1 of 1 --" page
+    // markers, which would make a scanned PDF look like it has content.
+    const { pages } = await parser.getText();
+    return pages
+      .map((page) => page.text)
+      .join("\n\n")
+      .trim();
   } finally {
     await parser.destroy();
   }

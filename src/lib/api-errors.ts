@@ -19,6 +19,7 @@ export const API_ERROR_CODES = [
   "daily_limit_reached",
   "invalid_previous_match",
   "resume_parsing_failed",
+  "resume_no_text",
   "analysis_failed",
   "comparison_failed",
   "generation_failed",

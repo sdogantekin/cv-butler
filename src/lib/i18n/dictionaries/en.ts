@@ -23,6 +23,8 @@ export const en = {
     daily_limit_reached: "You've reached today's action limit. Try again tomorrow.",
     invalid_previous_match: "The previous match result couldn't be read. Please start a new match.",
     resume_parsing_failed: "We couldn't read your resume. Please try a different file.",
+    resume_no_text:
+      "We couldn't find any text in this file. Scanned or image-only resumes aren't supported, so please upload a PDF or .docx with selectable text.",
     analysis_failed: "Something went wrong while analyzing your resume.",
     comparison_failed: "Something went wrong while comparing your resumes.",
     generation_failed: "Something went wrong while generating your cover letter.",
@@ -37,6 +39,11 @@ export const en = {
     title: "Drop your resume here",
     subtitle: "PDF or DOCX",
     uploadButton: "Upload resume",
+    errors: {
+      unsupported_file_type: "Only PDF and .docx resumes are supported.",
+      file_too_large: "Resume file must be 10MB or smaller.",
+      invalid_resume_file: "That resume file looks invalid or empty.",
+    },
   },
   processingIndicator: {
     subtitle: "This usually takes under a minute.",

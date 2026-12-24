@@ -24,6 +24,8 @@ export const de: Dictionary = {
     daily_limit_reached: "Sie haben Ihr heutiges Aktionslimit erreicht. Bitte versuchen Sie es morgen erneut.",
     invalid_previous_match: "Das vorherige Abgleichsergebnis konnte nicht gelesen werden. Bitte starten Sie einen neuen Abgleich.",
     resume_parsing_failed: "Ihr Lebenslauf konnte nicht gelesen werden. Bitte versuchen Sie eine andere Datei.",
+    resume_no_text:
+      "In dieser Datei wurde kein Text gefunden. Gescannte oder rein bildbasierte Lebensläufe werden nicht unterstützt. Bitte laden Sie eine PDF- oder .docx-Datei mit markierbarem Text hoch.",
     analysis_failed: "Beim Analysieren Ihres Lebenslaufs ist etwas schiefgelaufen.",
     comparison_failed: "Beim Vergleichen Ihrer Lebensläufe ist etwas schiefgelaufen.",
     generation_failed: "Beim Erstellen Ihres Anschreibens ist etwas schiefgelaufen.",
@@ -38,6 +40,11 @@ export const de: Dictionary = {
     title: "Lebenslauf hier ablegen",
     subtitle: "PDF oder DOCX",
     uploadButton: "Lebenslauf hochladen",
+    errors: {
+      unsupported_file_type: "Nur Lebensläufe im PDF- und .docx-Format werden unterstützt.",
+      file_too_large: "Die Datei darf höchstens 10 MB groß sein.",
+      invalid_resume_file: "Diese Datei scheint ungültig oder leer zu sein.",
+    },
   },
   processingIndicator: {
     subtitle: "Das dauert normalerweise weniger als eine Minute.",

@@ -6,7 +6,7 @@ import { ResumeUploadSchema } from "@/lib/schemas/upload";
 import { ParsedResumeSchema } from "@/lib/schemas/resume";
 import { AtsScoreResultSchema } from "@/lib/schemas/analysis";
 import { checkAndConsumeAction, refundAction } from "@/lib/rate-limit";
-import { extractResumeText } from "@/lib/parsers/resume-file";
+import { extractResumeText, ResumeReadError } from "@/lib/parsers/resume-file";
 import { graph } from "@/lib/graph";
 import { getLocale } from "@/lib/i18n/locale-cookie";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
@@ -44,7 +44,14 @@ export async function POST(request: Request) {
   }
 
   const buffer = Buffer.from(await file.arrayBuffer());
-  const resumeText = await extractResumeText(buffer, upload.data.mimeType);
+  let resumeText: string;
+  try {
+    resumeText = await extractResumeText(buffer, upload.data.mimeType);
+  } catch (err) {
+    await refundAction(rateLimit.usageId);
+    if (!(err instanceof ResumeReadError)) throw err;
+    return errorResponse(dict, err.code, 422);
+  }
 
   const result = await graph.invoke({ resumeText, locale });
   if (!result.parsedResume || !result.atsScore) {

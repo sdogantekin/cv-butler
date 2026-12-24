@@ -5,7 +5,7 @@ import { resumes, analyses } from "@/db/schema";
 import { ResumeUploadSchema, CoverLetterRequestSchema } from "@/lib/schemas/upload";
 import { ParsedResumeSchema } from "@/lib/schemas/resume";
 import { checkAndConsumeAction, refundAction } from "@/lib/rate-limit";
-import { extractResumeText } from "@/lib/parsers/resume-file";
+import { extractResumeText, ResumeReadError } from "@/lib/parsers/resume-file";
 import { extractNode } from "@/lib/graph/nodes/extract";
 import { copywriterNode } from "@/lib/graph/nodes/copywriter";
 import { getLocale } from "@/lib/i18n/locale-cookie";
@@ -54,7 +54,14 @@ export async function POST(request: Request) {
   }
 
   const buffer = Buffer.from(await file.arrayBuffer());
-  const resumeText = await extractResumeText(buffer, upload.data.mimeType);
+  let resumeText: string;
+  try {
+    resumeText = await extractResumeText(buffer, upload.data.mimeType);
+  } catch (err) {
+    await refundAction(rateLimit.usageId);
+    if (!(err instanceof ResumeReadError)) throw err;
+    return errorResponse(dict, err.code, 422);
+  }
 
   const extracted = await extractNode({ resumeText });
   if (!extracted.parsedResume) {

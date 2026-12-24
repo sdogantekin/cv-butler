@@ -30,6 +30,14 @@ const nextConfig: NextConfig = {
       "./node_modules/@napi-rs/**/*",
       "./node_modules/pdfjs-dist/**/*",
     ],
+    "/api/analyze/cover-letter": [
+      "./node_modules/@napi-rs/**/*",
+      "./node_modules/pdfjs-dist/**/*",
+    ],
+    "/api/analyze/interview-prep": [
+      "./node_modules/@napi-rs/**/*",
+      "./node_modules/pdfjs-dist/**/*",
+    ],
   },
 };
 

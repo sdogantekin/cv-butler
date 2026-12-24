@@ -24,6 +24,8 @@ export const tr: Dictionary = {
     daily_limit_reached: "Bugünkü işlem hakkınızı doldurdunuz. Lütfen yarın tekrar deneyin.",
     invalid_previous_match: "Önceki eşleştirme sonucu okunamadı. Lütfen yeni bir eşleştirme başlatın.",
     resume_parsing_failed: "Özgeçmişiniz okunamadı. Lütfen farklı bir dosya deneyin.",
+    resume_no_text:
+      "Bu dosyada metin bulunamadı. Taranmış veya yalnızca görselden oluşan özgeçmişler desteklenmiyor. Lütfen metni seçilebilen bir PDF veya .docx dosyası yükleyin.",
     analysis_failed: "Özgeçmişiniz analiz edilirken bir şeyler ters gitti.",
     comparison_failed: "Özgeçmişleriniz karşılaştırılırken bir şeyler ters gitti.",
     generation_failed: "Ön yazınız oluşturulurken bir şeyler ters gitti.",
@@ -38,6 +40,11 @@ export const tr: Dictionary = {
     title: "Özgeçmişinizi buraya bırakın",
     subtitle: "PDF veya DOCX",
     uploadButton: "Özgeçmiş yükle",
+    errors: {
+      unsupported_file_type: "Yalnızca PDF ve .docx özgeçmişler desteklenir.",
+      file_too_large: "Özgeçmiş dosyası en fazla 10 MB olabilir.",
+      invalid_resume_file: "Bu özgeçmiş dosyası geçersiz veya boş görünüyor.",
+    },
   },
   processingIndicator: {
     subtitle: "Bu genellikle bir dakikadan kısa sürer.",

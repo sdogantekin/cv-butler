@@ -18,6 +18,10 @@ export type JobMatchResult = {
   jdMatch: JdMatchResult;
   recommendations: Recommendation[];
   remaining: number;
+  // What the match ran against. Kept with the result because this tab's form
+  // state is lost when the user switches dashboard tabs.
+  jobDescriptionText: string;
+  companyName: string;
 };
 
 type ResultView = "summary" | "compareForm" | "comparing" | "diff";
@@ -76,7 +80,7 @@ export function JobMatchTab({
         toast.error(data.error ?? dict.matchFailed);
         return;
       }
-      onMatched(data as JobMatchResult);
+      onMatched({ ...(data as JobMatchResult), jobDescriptionText, companyName });
       trackEvent("job_match_completed", { score: (data as JobMatchResult).jdMatch.overallScore });
       toast.success(formatMessage(dict.matchReady, { count: data.remaining }));
     } catch {
@@ -95,8 +99,8 @@ export function JobMatchTab({
     try {
       const formData = new FormData();
       formData.append("resume", compareFile);
-      formData.append("companyName", companyName);
-      formData.append("jobDescriptionText", jobDescriptionText);
+      formData.append("companyName", matchResult.companyName);
+      formData.append("jobDescriptionText", matchResult.jobDescriptionText);
       formData.append("previousJdMatch", JSON.stringify(matchResult.jdMatch));
       const response = await fetch("/api/analyze/match-upload", { method: "POST", body: formData });
       const data = await response.json();
