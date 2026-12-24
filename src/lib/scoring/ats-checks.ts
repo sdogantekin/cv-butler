@@ -1,3 +1,5 @@
+import type { LayoutCheckId, LayoutFinding, LayoutReport } from "@/lib/layout/schema";
+import { MONTH } from "@/lib/layout/text-checks";
 import type { ExperienceEntry, ParsedResume } from "@/lib/schemas/resume";
 
 export interface AtsCategoryResult {
@@ -6,15 +8,18 @@ export interface AtsCategoryResult {
   findings: string[];
 }
 
+// Product heuristics, not measured against any particular ATS.
 export const ATS_CATEGORY_WEIGHTS: Readonly<Record<string, number>> = {
-  "Contact Information": 10,
-  "Section Structure": 15,
-  "Date Formatting": 15,
-  "Resume Length & Content Depth": 15,
-  "Quantified Achievements": 15,
   // LLM-judged (see score.ts); weighted highest as the most predictive,
   // genuinely-judgment-based signal.
   "Keyword & Content Relevance": 30,
+  // Deterministic, from the layout analyzer: what a parser can actually read.
+  "Formatting & Parseability": 20,
+  "Quantified Achievements": 15,
+  "Contact Information": 10,
+  "Section Structure": 10,
+  "Resume Length & Content Depth": 10,
+  "Date Formatting": 5,
 };
 
 export function computeOverallAtsScore(categories: { name: string; score: number }[]): number {
@@ -32,11 +37,67 @@ export function computeOverallAtsScore(categories: { name: string; score: number
   return Math.round(weightedSum / weightTotal);
 }
 
+// One below the "strong" verdict.
+export const ATS_FAIL_SCORE_CAP = 84;
+const CAPPING_CHECKS: LayoutCheckId[] = ["multi_column", "garbled_characters", "text_density"];
+
+export function atsCapReasons(layout: LayoutReport | null): LayoutCheckId[] {
+  return (layout?.findings ?? [])
+    .filter((f) => f.status === "fail" && CAPPING_CHECKS.includes(f.id))
+    .map((f) => f.id);
+}
+
+// A file a parser can't read reliably must not be called strong, however good
+// its content is.
+export function applyAtsFailCap(weightedScore: number, layout: LayoutReport | null): number {
+  return atsCapReasons(layout).length ? Math.min(weightedScore, ATS_FAIL_SCORE_CAP) : weightedScore;
+}
+
+// Points off "Formatting & Parseability" (product heuristics). Checks absent
+// here never cost points in this category: section_headings belongs to Section
+// Structure, date_formats to Date Formatting, contact_header_footer already
+// shows up as missing contact details, and page_count is informational.
+export const FORMATTING_PENALTIES: Partial<Record<LayoutCheckId, { warn?: number; fail?: number }>> = {
+  multi_column: { warn: 5, fail: 50 },
+  garbled_characters: { warn: 10, fail: 40 },
+  text_density: { fail: 60 },
+  tables: { warn: 10 },
+  text_boxes: { warn: 10 },
+  letter_spaced_headings: { warn: 10 },
+  images_graphics: { warn: 5 },
+  icon_glyphs: { warn: 5 },
+};
+
+export function checkFormatting(layout: LayoutReport): AtsCategoryResult {
+  let score = 100;
+  const findings: string[] = [];
+  for (const { id, status, evidence } of layout.findings) {
+    if (status !== "warn" && status !== "fail") continue;
+    const penalty = FORMATTING_PENALTIES[id]?.[status];
+    if (!penalty) continue;
+    score -= penalty;
+    findings.push(`${evidence} (${status === "fail" ? "serious" : "minor"}, -${penalty})`);
+  }
+  if (findings.length === 0) findings.push("No layout or parsing problems were detected.");
+  return { name: "Formatting & Parseability", score: Math.max(0, score), findings };
+}
+
+function findingById(layout: LayoutReport | null, id: LayoutCheckId): LayoutFinding | undefined {
+  return layout?.findings.find((f) => f.id === id);
+}
+
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_REGEX = /^[+()\d][\d\s().-]{6,}\d$/;
 
-export function checkContactInformation(resume: ParsedResume): AtsCategoryResult {
+export function checkContactInformation(
+  resume: ParsedResume,
+  layout: LayoutReport | null = null,
+): AtsCategoryResult {
   const findings: string[] = [];
+  const marginOnly = findingById(layout, "contact_header_footer");
+  if (marginOnly?.status === "fail") {
+    findings.push(`${marginOnly.evidence} That text is not read, so move it into the body.`);
+  }
   let passed = 0;
 
   if (resume.fullName.trim()) {
@@ -67,7 +128,12 @@ export function checkContactInformation(resume: ParsedResume): AtsCategoryResult
   return { name: "Contact Information", score: Math.round((passed / 3) * 100), findings };
 }
 
-export function checkSectionStructure(resume: ParsedResume): AtsCategoryResult {
+const HEADING_PENALTY = 5;
+
+export function checkSectionStructure(
+  resume: ParsedResume,
+  layout: LayoutReport | null = null,
+): AtsCategoryResult {
   const findings: string[] = [];
   let passed = 0;
 
@@ -99,76 +165,56 @@ export function checkSectionStructure(resume: ParsedResume): AtsCategoryResult {
     findings.push("Skills section is empty — no skills listed.");
   }
 
-  return { name: "Section Structure", score: Math.round((passed / 4) * 100), findings };
-}
+  // An empty section already lost its points, and a letter-spaced heading is
+  // already counted under formatting.
+  const spaced = findingById(layout, "letter_spaced_headings")?.status === "warn";
+  const unlabelled = spaced
+    ? []
+    : (findingById(layout, "section_headings")?.missing ?? []).filter((key) => resume[key].length > 0);
+  if (unlabelled.length > 0) {
+    findings.push(`No standard heading for: ${unlabelled.join(", ")}.`);
+  }
 
-const DATE_PATTERNS: { name: string; regex: RegExp }[] = [
-  { name: "YYYY-MM-DD", regex: /^\d{4}-\d{2}-\d{2}$/ },
-  { name: "YYYY-MM", regex: /^\d{4}-\d{2}$/ },
-  { name: "YYYY", regex: /^\d{4}$/ },
-  { name: "Month YYYY", regex: /^[A-Za-z]{3,9}\.? \d{4}$/ },
-];
+  const score = Math.round((passed / 4) * 100) - HEADING_PENALTY * unlabelled.length;
+  return { name: "Section Structure", score: Math.max(0, score), findings };
+}
 
 function isBlank(value: string | null): boolean {
   return !value || !value.trim();
 }
 
-function matchedDateFormat(value: string): string | null {
-  const trimmed = value.trim();
-  return DATE_PATTERNS.find((pattern) => pattern.regex.test(trimmed))?.name ?? null;
-}
+const MIXED_DATES_SCORE = 80;
+const MISSING_START_PENALTY = 15;
 
-export function checkDateFormatting(resume: ParsedResume): AtsCategoryResult {
-  const entries = [
-    ...resume.experience.map((e) => ({ startDate: e.startDate, endDate: e.endDate, label: `${e.company} — ${e.title}` })),
-    ...resume.education.map((e) => ({ startDate: e.startDate, endDate: e.endDate, label: e.institution })),
-  ];
-
-  if (entries.length === 0) {
-    return {
-      name: "Date Formatting",
-      score: 100,
-      findings: ["No experience or education entries to check for date formatting."],
-    };
+// Style comes from the raw text (the date_formats finding), because the
+// extraction step normalizes every date. Returns null when the category should
+// be left out: dates exist but their style can't be judged.
+export function checkDateFormatting(
+  resume: ParsedResume,
+  layout: LayoutReport | null = null,
+): AtsCategoryResult | null {
+  const name = "Date Formatting";
+  const entries = [...resume.experience, ...resume.education];
+  if (entries.every((e) => isBlank(e.startDate) && isBlank(e.endDate))) {
+    return { name, score: 0, findings: ["No dates were found on any experience or education entry."] };
   }
 
-  const missingStart = entries.filter((e) => isBlank(e.startDate)).map((e) => e.label);
-  const dateValues = entries.flatMap((e) => [e.startDate, e.endDate]).filter((v): v is string => !isBlank(v));
-  const unrecognized = dateValues.filter((v) => matchedDateFormat(v) === null);
-  const formatNames = new Set(dateValues.map(matchedDateFormat).filter((f): f is string => f !== null));
+  const style = findingById(layout, "date_formats");
+  const judged = style?.status === "pass" || style?.status === "warn" ? style : null;
+  const missingStart = resume.experience.filter((e) => isBlank(e.startDate));
+  if (!judged && missingStart.length === 0) return null;
 
   const findings: string[] = [];
-
-  if (missingStart.length === 0) {
-    findings.push("All experience and education entries have a startDate.");
-  } else {
+  if (judged) findings.push(judged.evidence);
+  if (missingStart.length > 0) {
     findings.push(
-      `startDate missing on ${missingStart.length} of ${entries.length} entries (${missingStart.join(", ")}).`,
+      `startDate missing on ${missingStart.length} of ${resume.experience.length} experience entries (${missingStart
+        .map((e) => `${e.company} — ${e.title}`)
+        .join(", ")}).`,
     );
   }
-
-  if (unrecognized.length === 0) {
-    findings.push("All present date values use a recognizable format (YYYY-MM-DD, YYYY-MM, YYYY, or Month YYYY).");
-  } else {
-    findings.push(
-      `${unrecognized.length} date value(s) use a format other than YYYY-MM-DD, YYYY-MM, YYYY, or "Month YYYY": ${unrecognized.join(", ")}.`,
-    );
-  }
-
-  if (formatNames.size > 1 && dateValues.length >= 2) {
-    findings.push(`Dates use ${formatNames.size} different format styles (${[...formatNames].join(", ")}) across entries — inconsistent formatting.`);
-  } else {
-    findings.push("Date format is consistent across all entries.");
-  }
-
-  const score = Math.max(
-    0,
-    Math.round(
-      100 - 15 * missingStart.length - 10 * unrecognized.length - (formatNames.size > 1 && dateValues.length >= 2 ? 10 : 0),
-    ),
-  );
-
-  return { name: "Date Formatting", score, findings };
+  const base = judged?.status === "warn" ? MIXED_DATES_SCORE : 100;
+  return { name, score: Math.max(0, base - MISSING_START_PENALTY * missingStart.length), findings };
 }
 
 const MIN_DESC_LEN = 40;
@@ -217,7 +263,26 @@ export function checkContentDepth(resume: ParsedResume): AtsCategoryResult {
   return { name: "Resume Length & Content Depth", score: Math.min(100, subScoreA + subScoreB), findings };
 }
 
-export const QUANTIFIED_ACHIEVEMENT_REGEX = /(\d+(\.\d+)?%|[$€£]\s?\d+(?:[.,]\d+)?|\b\d+(?:,\d{3})*(?:\.\d+)?\b)/;
+// Numbers that are not achievements: standards, "24/7", technology versions,
+// dates and bare years.
+const NOT_METRICS = [
+  /\b(?:ISO|IEC|DIN|RFC)(?:\/IEC)?[\s-]?\d+(?:[-:]\d+)*/g,
+  /\b24\s?[/x]\s?7\b/g,
+  /(?<![\p{L}\d])(?:Java|Python|PHP|Angular|React|Vue|Node(?:\.js)?|Spring(?: Boot)?|\.NET|Windows|iOS|Android|C\+\+|ES|HTML|CSS)\s?v?\d+(?:\.\d+)*(?!\d|[.,]\d|\s?%)/gu,
+  new RegExp(`(?<!\\p{L})${MONTH}\\.?\\s+(?:\\d{1,2},?\\s+)?(?:19|20)\\d{2}(?!\\d)`, "giu"),
+  /\b\d{1,2}[./-]\d{1,2}[./-](?:19|20)\d{2}\b/g,
+  /\b\d{1,2}[./](?:19|20)\d{2}\b/g,
+  /\b(?:19|20)\d{2}-\d{2}(?:-\d{2})?\b/g,
+  // A year, unless money, a unit or a suffix marks it as a quantity.
+  /(?<![$€£₺]\s?)(?<![\p{L}\d]|\d[.,])(?:19|20)\d{2}(?![\p{L}\d]|[.,]\d|\s?[%€+]|\s(?:EUR|USD|GBP|TL)\b)/gu,
+];
+const CURRENCY_AMOUNT = /[$€£₺]\s?\d/;
+const NUMBER = /(?<![\p{L}\d])\d+(?:[.,]\d+)*(?=(?:[kKMBx]|bn|ms)?(?![\p{L}\d]))/u;
+
+export function hasQuantifiedMetric(text: string): boolean {
+  const rest = NOT_METRICS.reduce((value, pattern) => value.replace(pattern, " "), text);
+  return CURRENCY_AMOUNT.test(rest) || NUMBER.test(rest);
+}
 
 export function checkQuantifiedAchievements(experience: ExperienceEntry[]): AtsCategoryResult {
   const n = experience.length;
@@ -230,7 +295,7 @@ export function checkQuantifiedAchievements(experience: ExperienceEntry[]): AtsC
     };
   }
 
-  const withoutMetrics = experience.filter((e) => !QUANTIFIED_ACHIEVEMENT_REGEX.test(e.description));
+  const withoutMetrics = experience.filter((e) => !hasQuantifiedMetric(e.description));
   const quantifiedCount = n - withoutMetrics.length;
 
   const findings = [
@@ -245,12 +310,19 @@ export function checkQuantifiedAchievements(experience: ExperienceEntry[]): AtsC
   return { name: "Quantified Achievements", score: Math.round((quantifiedCount / n) * 100), findings };
 }
 
-export function runDeterministicAtsChecks(resume: ParsedResume): AtsCategoryResult[] {
+// Without a layout report (the analyzer failed) there is no formatting
+// category and dates have no style to judge.
+export function runDeterministicAtsChecks(
+  resume: ParsedResume,
+  layout: LayoutReport | null = null,
+): AtsCategoryResult[] {
+  const dates = checkDateFormatting(resume, layout);
   return [
-    checkContactInformation(resume),
-    checkSectionStructure(resume),
-    checkDateFormatting(resume),
+    checkContactInformation(resume, layout),
+    checkSectionStructure(resume, layout),
+    ...(dates ? [dates] : []),
     checkContentDepth(resume),
     checkQuantifiedAchievements(resume.experience),
+    ...(layout ? [checkFormatting(layout)] : []),
   ];
 }

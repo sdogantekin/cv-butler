@@ -1,4 +1,5 @@
 import { Annotation } from "@langchain/langgraph";
+import type { LayoutReport } from "@/lib/layout/schema";
 import type { ParsedResume } from "@/lib/schemas/resume";
 import type { AtsScoreResult, JdMatchResult, Recommendation } from "@/lib/schemas/analysis";
 import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
@@ -22,6 +23,8 @@ export const GraphState = Annotation.Root({
     default: () => DEFAULT_LOCALE,
   }),
   resumeText: overwritable<string | null>(),
+  // ATS review only; null when the layout analyzer couldn't inspect the file.
+  layoutReport: overwritable<LayoutReport | null>(),
   jobDescriptionText: overwritable<string | null>(),
   companyName: overwritable<string | null>(),
   parsedResume: overwritable<ParsedResume | null>(),

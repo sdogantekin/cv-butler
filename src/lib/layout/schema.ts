@@ -31,6 +31,8 @@ export const LayoutFindingSchema = z.object({
   // Never contains resume text: counts, page numbers and format names only.
   evidence: z.string(),
   page: z.number().int().positive().optional(),
+  // section_headings only: which standard headings were not found.
+  missing: z.array(z.enum(["experience", "education", "skills"])).optional(),
   locations: z.array(LayoutLocationSchema).optional(),
 });
 

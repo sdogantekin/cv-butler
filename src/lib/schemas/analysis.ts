@@ -19,6 +19,10 @@ export const AtsScoreResultSchema = z.object({
   // Written by the Recommend node once recommendations exist; optional so
   // analyses stored before this field existed still parse.
   summary: z.string().optional(),
+  // Set only when a serious layout problem lowered the overall score.
+  scoreCap: z.object({ limit: z.number(), reasons: z.array(z.string()) }).optional(),
+  // False when the layout analyzer failed; absent on older analyses.
+  formattingChecked: z.boolean().optional(),
   categories: z.array(
     z.object({
       name: z.string(),

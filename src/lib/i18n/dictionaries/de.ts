@@ -259,7 +259,15 @@ export const de: Dictionary = {
         "Resume Length & Content Depth": "Lebenslauflänge & Inhaltstiefe",
         "Quantified Achievements": "Quantifizierte Erfolge",
         "Keyword & Content Relevance": "Keyword- & Inhaltsrelevanz",
+        "Formatting & Parseability": "Formatierung & Lesbarkeit",
       },
+      scoreCapped: "Ihr Ergebnis ist auf {limit} begrenzt wegen: {reasons}.",
+      capReasons: {
+        multi_column: "im ausgelesenen Text vermischte Spalten",
+        garbled_characters: "unlesbare oder zerteilte Zeichen",
+        text_density: "sehr wenig lesbarer Text",
+      },
+      formattingNotChecked: "Formatierung und Lesbarkeit konnten für diese Datei nicht geprüft werden.",
     },
     jobMatching: {
       formTitle: "Job-Abgleich",

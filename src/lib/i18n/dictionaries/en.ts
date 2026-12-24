@@ -257,7 +257,15 @@ export const en = {
         "Resume Length & Content Depth": "Resume Length & Content Depth",
         "Quantified Achievements": "Quantified Achievements",
         "Keyword & Content Relevance": "Keyword & Content Relevance",
+        "Formatting & Parseability": "Formatting & Parseability",
       },
+      scoreCapped: "Your score is capped at {limit} because of: {reasons}.",
+      capReasons: {
+        multi_column: "columns mixed in the extracted text",
+        garbled_characters: "unreadable or split characters",
+        text_density: "very little readable text",
+      },
+      formattingNotChecked: "Formatting and parseability could not be checked for this file.",
     },
     jobMatching: {
       formTitle: "Job Matching",

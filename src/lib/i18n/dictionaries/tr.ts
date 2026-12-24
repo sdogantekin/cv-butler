@@ -259,7 +259,15 @@ export const tr: Dictionary = {
         "Resume Length & Content Depth": "Özgeçmiş Uzunluğu ve İçerik Derinliği",
         "Quantified Achievements": "Sayısallaştırılmış Başarılar",
         "Keyword & Content Relevance": "Anahtar Kelime ve İçerik Uygunluğu",
+        "Formatting & Parseability": "Biçim ve Okunabilirlik",
       },
+      scoreCapped: "Puanınız {limit} ile sınırlandı; sebep: {reasons}.",
+      capReasons: {
+        multi_column: "çıkarılan metinde birbirine karışan sütunlar",
+        garbled_characters: "okunamayan veya bölünmüş karakterler",
+        text_density: "çok az okunabilir metin",
+      },
+      formattingNotChecked: "Bu dosyada biçim ve okunabilirlik kontrol edilemedi.",
     },
     jobMatching: {
       formTitle: "İş Eşleştirme",

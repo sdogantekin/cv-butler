@@ -64,11 +64,25 @@ flowchart LR
 ```
 
 This lets one compiled graph serve every real invocation pattern in the app:
-- **ATS score** (`POST /api/analyze/score`): `graph.invoke({ resumeText })` → extract → score → recommend.
+- **ATS score** (`POST /api/analyze/score`): `graph.invoke({ resumeText })` → extract → score → recommend. The route first runs the layout analyzer and passes its report and text into the graph; the extracted text is returned to the client but never stored or logged.
 - **Job match on an already-scored resume** (`POST /api/analyze/match`): `graph.invoke({ parsedResume, jobDescriptionText })` → skips straight to match → recommend (no re-billing the extract/score step).
 - **Independent job match, resume uploaded fresh** (`POST /api/analyze/match-upload`): calls the `extract` node directly, *outside* the compiled graph (so no scoring LLM call is wasted), then feeds the result into `graph.invoke({ parsedResume, jobDescriptionText })` the same way as above.
 
-**Scoring is hybrid, not purely LLM-judged.** Five of the six ATS categories (contact info, section structure, date formatting, content depth, quantified achievements — see `src/lib/scoring/ats-checks.ts`) are deterministic, unit-tested regex/structural checks against the parsed resume. Only the sixth category, "Keyword & Content Relevance," is an LLM judgment call. The `overallScore` is always a weighted average computed in code (`computeOverallAtsScore`), never a number the LLM invents directly — this keeps repeated runs on the same resume consistent.
+**Scoring is hybrid, not purely LLM-judged.** Only "Keyword & Content Relevance" is an LLM judgment; every other ATS category is a deterministic, unit-tested check (see `src/lib/scoring/ats-checks.ts`). `overallScore` is always a weighted average computed in code (`computeOverallAtsScore`), never a number the LLM invents, so repeated runs on the same resume stay consistent. The weights and penalties are product heuristics, not measurements of any particular ATS.
+
+| Category | Weight | Source |
+| --- | --- | --- |
+| Keyword & Content Relevance | 30 | LLM |
+| Formatting & Parseability | 20 | Layout analyzer (`src/lib/layout`) |
+| Quantified Achievements | 15 | Parsed resume |
+| Contact Information | 10 | Parsed resume |
+| Section Structure | 10 | Parsed resume and headings in the file |
+| Resume Length & Content Depth | 10 | Parsed resume |
+| Date Formatting | 5 | Date style in the file, plus missing start dates |
+
+The layout analyzer reads the uploaded file itself. A serious problem (columns mixed in the extracted text, unreadable characters, almost no text) also caps the overall score at 84, so such a file is never rated "Strong", and the result says why. Date Formatting is left out, and the other weights rescaled, when dates exist but their style can't be judged. If the analyzer fails on a readable file, the review runs without the formatting category and says so.
+
+Known limits: a year-like number without a thousands separator ("2000 users") is not counted as a metric, technology versions are recognised from a short list, and borderless tables and vector icons in PDFs are not detected.
 
 **Matching is LLM-driven with a deterministic assist.** Semantic fit (a candidate can satisfy a requirement under different wording) is inherently a judgment call, so the `match` node's LLM call scores six dimensions: Skills, Experience, Education, Domain Fit, Seniority Fit, and Culture Fit (weights in `src/lib/scoring/match-weighting.ts`). A deterministic keyword-overlap computation (`src/lib/scoring/keyword-overlap.ts`) is fed into the prompt as grounding evidence, and `overallScore` is again a weighted average computed in code. Language/location requirements stated in the job description are extracted as separate `hardConstraints` (met/not-met) rather than blended into a dimension score — an unmet constraint caps the overall score, since it's typically a dealbreaker regardless of skills fit. Culture Fit can optionally be enriched with a real web search about the target company — see [Company search enrichment](#company-search-enrichment-optional-off-by-default).
 

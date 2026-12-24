@@ -45,6 +45,7 @@ const EXPECTED_ATS_CATEGORIES = [
 ];
 const FAKE_ATS_SCORE: AtsScoreResult = {
   overallScore: computeOverallAtsScore(EXPECTED_ATS_CATEGORIES),
+  formattingChecked: false,
   categories: EXPECTED_ATS_CATEGORIES,
 };
 

@@ -6,7 +6,8 @@ import { ResumeUploadSchema } from "@/lib/schemas/upload";
 import { ParsedResumeSchema } from "@/lib/schemas/resume";
 import { AtsScoreResultSchema } from "@/lib/schemas/analysis";
 import { checkAndConsumeAction, refundAction } from "@/lib/rate-limit";
-import { extractResumeText, ResumeReadError } from "@/lib/parsers/resume-file";
+import { ResumeReadError } from "@/lib/parsers/resume-file";
+import { readResumeWithLayout } from "@/lib/layout/read-resume";
 import { graph } from "@/lib/graph";
 import { getLocale } from "@/lib/i18n/locale-cookie";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
@@ -44,16 +45,17 @@ export async function POST(request: Request) {
   }
 
   const buffer = Buffer.from(await file.arrayBuffer());
-  let resumeText: string;
+  let read: Awaited<ReturnType<typeof readResumeWithLayout>>;
   try {
-    resumeText = await extractResumeText(buffer, upload.data.mimeType);
+    read = await readResumeWithLayout(buffer, upload.data.mimeType);
   } catch (err) {
     await refundAction(rateLimit.usageId);
     if (!(err instanceof ResumeReadError)) throw err;
     return errorResponse(dict, err.code, 422);
   }
 
-  const result = await graph.invoke({ resumeText, locale });
+  const { resumeText, layoutReport } = read;
+  const result = await graph.invoke({ resumeText, layoutReport, locale });
   if (!result.parsedResume || !result.atsScore) {
     await refundAction(rateLimit.usageId);
     return errorResponse(dict, "analysis_failed", 502, { details: result.errors });
@@ -86,6 +88,8 @@ export async function POST(request: Request) {
     resumeId: resume.id,
     parsedResume,
     atsScore,
+    // Returned for the client to show; extractedText is never stored or logged.
+    layoutReport,
     recommendations: result.recommendations,
     remaining: rateLimit.remaining,
   });

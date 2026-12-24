@@ -137,7 +137,9 @@ The backend orchestrates the following specialized nodes using LangGraph.js. Lan
 ### 6.2. Resume Analysis & ATS Scoring (v1)
 *   **Action:** User uploads a PDF/DOC.
 *   **Output:** An overall ATS score and categorized recommendations for improvement.
-*   **Method:** Hybrid scoring. Five of the six categories (contact info, section structure, date formatting, content depth, quantified achievements) are deterministic, unit-tested checks against the parsed resume; only "Keyword & Content Relevance" is an LLM judgment. The overall score is a weighted average computed in code, never a number the LLM invents, so repeated runs stay consistent.
+*   **Method:** Hybrid scoring. Only "Keyword & Content Relevance" is an LLM judgment; the other categories (formatting and parseability, quantified achievements, contact info, section structure, content depth, date formatting) are deterministic, unit-tested checks against the parsed resume and a layout report of the uploaded file. The overall score is a weighted average computed in code, never a number the LLM invents, so repeated runs stay consistent. Weights: keyword relevance 30, formatting 20, quantified achievements 15, contact 10, sections 10, content depth 10, dates 5. These weights and the per-finding penalties are product heuristics.
+*   **Caps and omissions:** If columns are mixed in the extracted text, characters are unreadable, or there is almost no text, the overall score is capped at 84 and the result says why. Date Formatting is left out only when dates exist but their style can't be judged; a resume without dates scores 0 in it. If the layout inspection fails on a readable file, the formatting category is omitted and the user is told.
+*   **Privacy:** The extracted text is returned in the score response for display and is never stored or logged.
 *   **Acceptance:** Must correctly parse standard resume formats and handle multi-lingual text (English, German, Turkish); v1 targeted English-language resumes.
 
 ### 6.3. Job Description Matching (v1: pasted text; URL input is future)
@@ -229,6 +231,7 @@ Key decisions and the reasoning behind them, so the spec explains itself. Dates 
 | 2026-11 | Interview preparation as a separate multi-agent graph: analyst, optional research, four parallel specialists, code-only compile | Different state and workflow from score/match; small prompts per agent suit smaller local models | Extra nodes on the existing graph; one large prompt |
 | 2026-11 | Interviewer lookup uses only a name, role, and company extracted from the user's text, Tavily only, results labeled unverified | Data minimization when searching for a named person; avoids acting on a wrong-person match | Searching on the raw pasted text; no lookup at all |
 | 2026-11 | Plan export via copy and the browser print dialog | No PDF dependency, works in every locale | A server-side or library PDF renderer |
+| 2026-12 | ATS score includes a deterministic Formatting & Parseability category from a layout analyzer, with an 84 cap for serious failures; weights are product heuristics | The LLM only sees extracted text, so it cannot tell that a layout scrambled or lost content | Asking the LLM to judge layout; a penalty without a cap |
 | 2026-11 | Paddle checkout kept as an optional experiment and switched off in production | Not part of the product plan; it contradicted the free positioning | Shipping paid tiers now |
 
 ## 10. Known Gaps & Risks

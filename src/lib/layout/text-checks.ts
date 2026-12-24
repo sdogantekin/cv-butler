@@ -164,7 +164,10 @@ export function checkHeadings(lines: TextLine[], extraLines: string[] = []): Lay
   const headings = !missing.length
     ? finding("section_headings", "pass", "Experience, education and skills headings found.")
     : knownLanguage
-      ? finding("section_headings", "warn", `No standard heading for: ${missing.join(", ")}.`)
+      ? {
+          ...finding("section_headings", "warn", `No standard heading for: ${missing.join(", ")}.`),
+          missing: missing as (keyof typeof HEADINGS)[],
+        }
       : finding("section_headings", "unknown", "Language not recognised as English, German or Turkish.");
 
   const spaced = spacedAt.length
@@ -178,7 +181,7 @@ export function checkHeadings(lines: TextLine[], extraLines: string[] = []): Lay
 
 // Full and abbreviated names are one style: parsers read "Mar" and "March"
 // alike, and "May" is both.
-const MONTH =
+export const MONTH =
   "(?:january|february|march|april|may|june|july|august|september|october|november|december" +
   "|jan|feb|mar|apr|jun|jul|aug|sept|sep|oct|nov|dec" +
   "|januar|jänner|februar|märz|mär|mai|juni|juli|oktober|okt|dezember|dez" +

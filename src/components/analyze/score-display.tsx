@@ -36,6 +36,19 @@ export function ScoreDisplay({
           className="mt-4"
           indicatorClassName={getScoreTone(atsScore.overallScore).bar}
         />
+        {atsScore.scoreCap && (
+          <p className="mt-4 text-sm font-medium">
+            {formatMessage(dict.scoreCapped, {
+              limit: atsScore.scoreCap.limit,
+              reasons: atsScore.scoreCap.reasons
+                .map((id) => dict.capReasons[id as keyof typeof dict.capReasons] ?? id)
+                .join(", "),
+            })}
+          </p>
+        )}
+        {atsScore.formattingChecked === false && (
+          <p className="mt-4 text-sm text-muted-foreground">{dict.formattingNotChecked}</p>
+        )}
         {atsScore.summary && (
           <div className="mt-5 border-t pt-4">
             <h3 className="mb-1.5 text-sm font-bold">{dict.summaryTitle}</h3>
