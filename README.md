@@ -9,7 +9,7 @@ Open-source, AI-powered career assistant: ATS scoring, job-description matching,
 
 ## What it does
 
-- **ATS Review:** upload a resume and get a 0–100 score with a breakdown of formatting, structure, and keyword issues.
+- **ATS Review:** upload a resume and get a 0–100 score with a breakdown of formatting, structure, and keyword issues, and see the text that software reads from your file.
 - **Job Matching:** paste a job description and get a six-dimension match score, hard-constraint checks (language, location), and concrete gaps. Optional web research on the company grounds the Culture Fit score.
 - **Cover Letters:** general or job-targeted drafts grounded strictly in your resume.
 - **Interview Preparation** (testing phase): likely questions with suggested answers drawn from your resume, what to review, questions to ask, and an optional interviewer profile, produced by a small multi-agent workflow. Copy it or save it as a PDF.
@@ -81,6 +81,13 @@ This lets one compiled graph serve every real invocation pattern in the app:
 | Date Formatting | 5 | Date style in the file, plus missing start dates |
 
 The layout analyzer reads the uploaded file itself. A serious problem (columns mixed in the extracted text, unreadable characters, almost no text) also caps the overall score at 84, so such a file is never rated "Strong", and the result says why. Date Formatting is left out, and the other weights rescaled, when dates exist but their style can't be judged. If the analyzer fails on a readable file, the review runs without the formatting category and says so.
+
+**The result screen** shows the score and summary, one verdict on the layout, the findings (problems first, then things to check, each with one fix; checks that found nothing are collapsed), the category breakdown and recommendations. A second panel, "What software reads from your resume", has two tabs: the extracted text in reading order, and the fields the LLM recognized, with missing ones marked. It sits beside the results from 1280px and follows the findings on narrower screens, where it first shows 12 lines.
+
+- Selecting a finding highlights its lines and moves focus to the first one. A column warning covers whole columns, so it has a "Read the text" button and highlights nothing.
+- When headings are stacked apart from their content, a column failure points at those headings.
+- The screen never says a file was read correctly, only that no problems were found. A check that could not run shows as "Not checked".
+- It is this project's own reader, not any specific ATS. The text stays in the browser's memory: it is rendered as plain text and is never stored, logged or sent to analytics.
 
 Known limits: a year-like number without a thousands separator ("2000 users") is not counted as a metric, technology versions are recognised from a short list, and borderless tables and vector icons in PDFs are not detected.
 

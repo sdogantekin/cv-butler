@@ -6,13 +6,11 @@ import { formatMessage } from "@/lib/i18n/format-message";
 import { getAtsVerdict } from "@/lib/scoring/verdict";
 import { getScoreTone } from "./score-tone";
 
-export function ScoreDisplay({
+export function ScoreSummary({
   atsScore,
-  recommendations,
   dict,
 }: {
   atsScore: AtsScoreResult;
-  recommendations: Recommendation[];
   dict: Dictionary["dashboard"]["atsReview"];
 }) {
   return (
@@ -57,7 +55,22 @@ export function ScoreDisplay({
         )}
       </div>
 
-      <h3 className="mt-8 mb-4 text-base font-bold">{dict.categoryBreakdown}</h3>
+    </div>
+  );
+}
+
+export function ScoreDetails({
+  atsScore,
+  recommendations,
+  dict,
+}: {
+  atsScore: AtsScoreResult;
+  recommendations: Recommendation[];
+  dict: Dictionary["dashboard"]["atsReview"];
+}) {
+  return (
+    <div>
+      <h3 className="mb-4 text-base font-bold">{dict.categoryBreakdown}</h3>
       <div className="flex flex-col gap-4">
         {atsScore.categories.map((category) => (
           <Card key={category.name}>

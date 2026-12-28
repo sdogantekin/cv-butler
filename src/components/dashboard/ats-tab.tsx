@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { UploadForm, type ScoreResult } from "@/components/analyze/upload-form";
-import { ScoreDisplay } from "@/components/analyze/score-display";
+import { AtsResult } from "@/components/analyze/ats-result";
 import type { Dictionary } from "@/lib/i18n/get-dictionary";
 import { formatMessage } from "@/lib/i18n/format-message";
 
@@ -24,7 +24,7 @@ export function AtsTab({
   dropzoneDict: Dictionary["resumeDropzone"];
 }) {
   return (
-    <div className="max-w-2xl">
+    <div className={scoreResult ? "max-w-[1200px]" : "max-w-2xl"}>
       {!scoreResult && (
         <>
           <h1 className="mb-1.5 text-2xl font-extrabold">{dict.formTitle}</h1>
@@ -34,11 +34,7 @@ export function AtsTab({
 
       {scoreResult ? (
         <div className="flex flex-col gap-5">
-          <ScoreDisplay
-            atsScore={scoreResult.atsScore}
-            recommendations={scoreResult.recommendations}
-            dict={dict}
-          />
+          <AtsResult result={scoreResult} dict={dict} />
           <div className="flex items-center justify-between gap-4">
             <p className="text-xs text-muted-foreground">
               {formatMessage(common.actionsRemainingToday, { count: scoreResult.remaining })}

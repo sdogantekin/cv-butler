@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { ProcessingIndicator } from "@/components/dashboard/processing-indicator";
 import { ResumeDropzone } from "@/components/dashboard/resume-dropzone";
 import { trackEvent } from "@/lib/analytics/provider";
+import type { LayoutReport } from "@/lib/layout/schema";
 import type { ParsedResume } from "@/lib/schemas/resume";
 import type { AtsScoreResult, Recommendation } from "@/lib/schemas/analysis";
 import type { Dictionary } from "@/lib/i18n/get-dictionary";
@@ -15,6 +16,8 @@ export type ScoreResult = {
   resumeId: string;
   parsedResume: ParsedResume;
   atsScore: AtsScoreResult;
+  // Null when the layout could not be checked.
+  layoutReport: LayoutReport | null;
   recommendations: Recommendation[];
   remaining: number;
 };
