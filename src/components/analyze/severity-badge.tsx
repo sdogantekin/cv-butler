@@ -16,7 +16,11 @@ export function SeverityBadge({
   severity: Gap["severity"];
   dict: Dictionary["severity"];
 }) {
-  if (severity === "critical") return <Badge variant="destructive">{dict.critical}</Badge>;
-  if (severity === "moderate") return <Badge variant="warning">{dict.moderate}</Badge>;
-  return <Badge variant="outline">{dict.minor}</Badge>;
+  const variant = severity === "critical" ? "destructive" : severity === "moderate" ? "warning" : "outline";
+  // One width for every level and language, so the text next to the badges lines up.
+  return (
+    <Badge variant={variant} className="w-20">
+      {dict[severity]}
+    </Badge>
+  );
 }
