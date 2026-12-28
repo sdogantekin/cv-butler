@@ -12,6 +12,7 @@ export function AtsTab({
   onReset,
   dict,
   common,
+  severity,
   processingDict,
   dropzoneDict,
 }: {
@@ -20,6 +21,7 @@ export function AtsTab({
   onReset: () => void;
   dict: Dictionary["dashboard"]["atsReview"];
   common: Dictionary["common"];
+  severity: Dictionary["severity"];
   processingDict: Dictionary["processingIndicator"];
   dropzoneDict: Dictionary["resumeDropzone"];
 }) {
@@ -34,7 +36,7 @@ export function AtsTab({
 
       {scoreResult ? (
         <div className="flex flex-col gap-5">
-          <AtsResult result={scoreResult} dict={dict} />
+          <AtsResult result={scoreResult} dict={dict} severity={severity} />
           <div className="flex items-center justify-between gap-4">
             <p className="text-xs text-muted-foreground">
               {formatCount(common.actionsRemainingToday, scoreResult.remaining)}

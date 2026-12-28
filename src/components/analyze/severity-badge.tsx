@@ -1,6 +1,13 @@
 import { Badge } from "@/components/ui/badge";
-import type { Gap } from "@/lib/schemas/analysis";
+import { SEVERITY_LEVELS, type Gap } from "@/lib/schemas/analysis";
 import type { Dictionary } from "@/lib/i18n/get-dictionary";
+
+// Critical first; items of the same severity keep their order.
+export function sortBySeverity<T extends Pick<Gap, "severity">>(items: T[]): T[] {
+  return [...items].sort(
+    (a, b) => SEVERITY_LEVELS.indexOf(a.severity) - SEVERITY_LEVELS.indexOf(b.severity),
+  );
+}
 
 export function SeverityBadge({
   severity,

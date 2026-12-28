@@ -15,9 +15,11 @@ import type { ScoreResult } from "./upload-form";
 export function AtsResult({
   result,
   dict,
+  severity,
 }: {
   result: ScoreResult;
   dict: Dictionary["dashboard"]["atsReview"];
+  severity: Dictionary["severity"];
 }) {
   const copy = dict.layout;
   const view = result.layoutReport ? buildLayoutView(result.layoutReport) : null;
@@ -93,7 +95,7 @@ export function AtsResult({
         />
       </div>
       <div className="min-w-0 xl:col-start-1">
-        <ScoreDetails atsScore={result.atsScore} recommendations={result.recommendations} dict={dict} />
+        <ScoreDetails atsScore={result.atsScore} recommendations={result.recommendations} dict={dict} severity={severity} />
       </div>
       <p aria-live="polite" className="sr-only">
         {selected

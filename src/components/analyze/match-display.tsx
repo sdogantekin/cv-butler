@@ -2,16 +2,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { getScoreTone } from "@/components/analyze/score-tone";
-import { SeverityBadge } from "@/components/analyze/severity-badge";
-import { SEVERITY_LEVELS, type Gap, type JdMatchResult, type Recommendation } from "@/lib/schemas/analysis";
+import { SeverityBadge, sortBySeverity } from "@/components/analyze/severity-badge";
+import { type JdMatchResult, type Recommendation } from "@/lib/schemas/analysis";
 import type { Dictionary } from "@/lib/i18n/get-dictionary";
 import { formatMessage } from "@/lib/i18n/format-message";
-
-function sortBySeverity(gaps: Gap[]): Gap[] {
-  return [...gaps].sort(
-    (a, b) => SEVERITY_LEVELS.indexOf(a.severity) - SEVERITY_LEVELS.indexOf(b.severity),
-  );
-}
 
 export function MatchDisplay({
   jdMatch,

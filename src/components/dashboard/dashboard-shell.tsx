@@ -78,6 +78,7 @@ export function DashboardShell({
               onReset={() => setScoreResult(null)}
               dict={dict.dashboard.atsReview}
               common={dict.common}
+              severity={dict.severity}
               processingDict={dict.processingIndicator}
               dropzoneDict={dict.resumeDropzone}
             />

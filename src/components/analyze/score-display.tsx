@@ -5,6 +5,7 @@ import type { Dictionary } from "@/lib/i18n/get-dictionary";
 import { formatMessage } from "@/lib/i18n/format-message";
 import { getAtsVerdict } from "@/lib/scoring/verdict";
 import { getScoreTone } from "./score-tone";
+import { SeverityBadge, sortBySeverity } from "./severity-badge";
 
 export function ScoreSummary({
   atsScore,
@@ -63,10 +64,12 @@ export function ScoreDetails({
   atsScore,
   recommendations,
   dict,
+  severity,
 }: {
   atsScore: AtsScoreResult;
   recommendations: Recommendation[];
   dict: Dictionary["dashboard"]["atsReview"];
+  severity: Dictionary["severity"];
 }) {
   return (
     <div>
@@ -100,8 +103,9 @@ export function ScoreDetails({
         <>
           <h3 className="mt-8 mb-4 text-base font-bold">{dict.recommendations}</h3>
           <div className="flex flex-col gap-3">
-            {recommendations.map((rec, i) => (
-              <div key={i} className="rounded-lg border p-4">
+            {sortBySeverity(recommendations).map((rec, i) => (
+              <div key={i} className="flex items-start gap-3 rounded-lg border p-4">
+                <SeverityBadge severity={rec.severity} dict={severity} />
                 <p className="text-sm leading-relaxed">
                   <span className="font-semibold">{rec.category}</span>{" "}
                   <span className="text-muted-foreground">— {rec.message}</span>
