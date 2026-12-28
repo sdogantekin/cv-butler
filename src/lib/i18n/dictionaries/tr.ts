@@ -7,7 +7,10 @@ export const tr: Dictionary = {
     logOut: "Çıkış yap",
     openOnGithub: "GitHub'da Görüntüle",
     getStartedFree: "Ücretsiz Başlayın",
-    actionsRemainingToday: "Bugün için {count} işlem hakkınız kaldı",
+    actionsRemainingToday: {
+      one: "Bugün için {count} işlem hakkınız kaldı",
+      other: "Bugün için {count} işlem hakkınız kaldı",
+    },
   },
   errors: {
     unauthorized: "Bunu yapabilmek için giriş yapmanız gerekiyor.",
@@ -290,11 +293,17 @@ export const tr: Dictionary = {
         problem: "Sorun",
         check: "Kontrol edin",
         readText: "Metni oku",
-        showInText: "Metinde göster ({count} satır)",
+        showInText: {
+          one: "Metinde göster ({count} satır)",
+          other: "Metinde göster ({count} satır)",
+        },
         showAll: "Tüm satırları göster ({count})",
         showFewer: "Daha az göster",
         back: "Bulguya dön",
-        showing: "{count} etkilenen satır gösteriliyor: {title}",
+        showing: {
+          one: "{count} etkilenen satır gösteriliyor: {title}",
+          other: "{count} etkilenen satır gösteriliyor: {title}",
+        },
         goToFinding: "Bulguya git: {title}",
         affected: "Şu bulgudan etkileniyor: {title}.",
         cleanList: "Sorun bulunmayan kontroller ({count})",

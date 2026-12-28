@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { UploadForm, type ScoreResult } from "@/components/analyze/upload-form";
 import { AtsResult } from "@/components/analyze/ats-result";
 import type { Dictionary } from "@/lib/i18n/get-dictionary";
-import { formatMessage } from "@/lib/i18n/format-message";
+import { formatCount } from "@/lib/i18n/format-message";
 
 export function AtsTab({
   scoreResult,
@@ -37,7 +37,7 @@ export function AtsTab({
           <AtsResult result={scoreResult} dict={dict} />
           <div className="flex items-center justify-between gap-4">
             <p className="text-xs text-muted-foreground">
-              {formatMessage(common.actionsRemainingToday, { count: scoreResult.remaining })}
+              {formatCount(common.actionsRemainingToday, scoreResult.remaining)}
             </p>
             <Button variant="outline" onClick={onReset}>
               {dict.runAnotherReview}

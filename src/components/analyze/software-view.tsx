@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { Dictionary } from "@/lib/i18n/get-dictionary";
-import { formatMessage } from "@/lib/i18n/format-message";
+import { formatCount, formatMessage } from "@/lib/i18n/format-message";
 import type { LayoutCheckId } from "@/lib/layout/schema";
 import { problemsByLine, type LayoutView } from "@/lib/layout/view";
 import type { ParsedResume } from "@/lib/schemas/resume";
@@ -74,7 +74,7 @@ export function SoftwareView({
               {current && (
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted p-2 text-xs">
                   <span className="font-medium">
-                    {formatMessage(copy.showing, { count: current.lines.length, title: problemCopy(copy, current).title })}
+                    {formatCount(copy.showing, current.lines.length, { title: problemCopy(copy, current).title })}
                   </span>
                   <Button variant="outline" size="sm" onClick={onBack}>{copy.back}</Button>
                 </div>

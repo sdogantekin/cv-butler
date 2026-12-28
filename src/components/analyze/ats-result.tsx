@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { Dictionary } from "@/lib/i18n/get-dictionary";
-import { formatMessage } from "@/lib/i18n/format-message";
+import { formatCount } from "@/lib/i18n/format-message";
 import type { LayoutCheckId } from "@/lib/layout/schema";
 import { buildLayoutView } from "@/lib/layout/view";
 import { LayoutFindings, LayoutVerdict, problemCopy } from "./layout-findings";
@@ -97,7 +97,7 @@ export function AtsResult({
       </div>
       <p aria-live="polite" className="sr-only">
         {selected
-          ? formatMessage(copy.showing, { count: selected.lines.length, title: problemCopy(copy, selected).title })
+          ? formatCount(copy.showing, selected.lines.length, { title: problemCopy(copy, selected).title })
           : ""}
       </p>
     </div>

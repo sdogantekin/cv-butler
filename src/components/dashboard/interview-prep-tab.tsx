@@ -11,7 +11,7 @@ import { trackEvent } from "@/lib/analytics/provider";
 import { formatInterviewPrepAsText } from "@/lib/interview-prep-text";
 import type { InterviewPrepResult } from "@/lib/schemas/analysis";
 import type { Dictionary } from "@/lib/i18n/get-dictionary";
-import { formatMessage } from "@/lib/i18n/format-message";
+import { formatCount, formatMessage } from "@/lib/i18n/format-message";
 
 export type InterviewPrepGenerationResult = {
   interviewPrep: InterviewPrepResult;
@@ -127,7 +127,7 @@ export function InterviewPrepTab({
           <InterviewPrepDisplay plan={result.interviewPrep} dict={dict} />
           <div className="flex items-center justify-between gap-4 print:hidden">
             <p className="text-xs text-muted-foreground">
-              {formatMessage(common.actionsRemainingToday, { count: result.remaining })}
+              {formatCount(common.actionsRemainingToday, result.remaining)}
             </p>
             <Button variant="outline" onClick={onReset}>
               {dict.prepareAnother}

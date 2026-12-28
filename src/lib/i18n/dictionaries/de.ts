@@ -7,7 +7,10 @@ export const de: Dictionary = {
     logOut: "Abmelden",
     openOnGithub: "Auf GitHub ansehen",
     getStartedFree: "Kostenlos starten",
-    actionsRemainingToday: "{count} Aktion(en) heute übrig",
+    actionsRemainingToday: {
+      one: "{count} Aktion heute übrig",
+      other: "{count} Aktionen heute übrig",
+    },
   },
   errors: {
     unauthorized: "Sie müssen angemeldet sein, um das zu tun.",
@@ -290,11 +293,17 @@ export const de: Dictionary = {
         problem: "Problem",
         check: "Prüfen",
         readText: "Text lesen",
-        showInText: "Im Text zeigen ({count} Zeilen)",
+        showInText: {
+          one: "Im Text zeigen ({count} Zeile)",
+          other: "Im Text zeigen ({count} Zeilen)",
+        },
         showAll: "Alle {count} Zeilen zeigen",
         showFewer: "Weniger zeigen",
         back: "Zurück zum Ergebnis",
-        showing: "{count} betroffene Zeilen: {title}",
+        showing: {
+          one: "{count} betroffene Zeile: {title}",
+          other: "{count} betroffene Zeilen: {title}",
+        },
         goToFinding: "Zum Ergebnis: {title}",
         affected: "Betroffen von: {title}.",
         cleanList: "Keine Probleme gefunden bei ({count})",

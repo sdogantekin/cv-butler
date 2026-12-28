@@ -10,7 +10,7 @@ import { CoverLetterDisplay } from "@/components/analyze/cover-letter-display";
 import { trackEvent } from "@/lib/analytics/provider";
 import type { CoverLetterResult } from "@/lib/schemas/analysis";
 import type { Dictionary } from "@/lib/i18n/get-dictionary";
-import { formatMessage } from "@/lib/i18n/format-message";
+import { formatCount, formatMessage } from "@/lib/i18n/format-message";
 
 export type CoverLetterGenerationResult = {
   coverLetter: CoverLetterResult;
@@ -85,7 +85,7 @@ export function CoverLetterTab({
           <CoverLetterDisplay coverLetter={result.coverLetter} dict={dict} common={common} />
           <div className="flex items-center justify-between gap-4">
             <p className="text-xs text-muted-foreground">
-              {formatMessage(common.actionsRemainingToday, { count: result.remaining })}
+              {formatCount(common.actionsRemainingToday, result.remaining)}
             </p>
             <Button variant="outline" onClick={onReset}>
               {dict.generateAnother}

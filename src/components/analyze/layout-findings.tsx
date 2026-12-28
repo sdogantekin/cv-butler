@@ -2,7 +2,7 @@ import { CircleXIcon, TriangleAlertIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { Dictionary } from "@/lib/i18n/get-dictionary";
-import { formatMessage } from "@/lib/i18n/format-message";
+import { formatCount, formatMessage } from "@/lib/i18n/format-message";
 import type { LayoutCheckId } from "@/lib/layout/schema";
 import type { LayoutView, Problem } from "@/lib/layout/view";
 
@@ -115,7 +115,7 @@ export function LayoutFindings({
                     aria-pressed={selected === problem.id}
                     onClick={() => onSelect(problem.id)}
                   >
-                    {formatMessage(copy.showInText, { count: problem.lines.length })}
+                    {formatCount(copy.showInText, problem.lines.length)}
                   </Button>
                 )}
               </div>

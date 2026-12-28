@@ -12,7 +12,7 @@ import { MatchDiffDisplay } from "@/components/analyze/match-diff-display";
 import { trackEvent } from "@/lib/analytics/provider";
 import type { JdMatchResult, MatchDiffResult, Recommendation } from "@/lib/schemas/analysis";
 import type { Dictionary } from "@/lib/i18n/get-dictionary";
-import { formatMessage } from "@/lib/i18n/format-message";
+import { formatCount, formatMessage } from "@/lib/i18n/format-message";
 
 export type JobMatchResult = {
   jdMatch: JdMatchResult;
@@ -139,7 +139,7 @@ export function JobMatchTab({
           />
           <div className="flex items-center justify-between gap-4">
             <p className="text-xs text-muted-foreground">
-              {formatMessage(common.actionsRemainingToday, { count: matchResult.remaining })}
+              {formatCount(common.actionsRemainingToday, matchResult.remaining)}
             </p>
             <Button variant="outline" onClick={handleReset}>
               {dict.startNewMatch}
@@ -180,7 +180,7 @@ export function JobMatchTab({
           <MatchDiffDisplay diff={diffResult} dict={dict.diff} dimensionNames={dict.dimensionNames} />
           <div className="flex items-center justify-between gap-4">
             <p className="text-xs text-muted-foreground">
-              {formatMessage(common.actionsRemainingToday, { count: remaining ?? 0 })}
+              {formatCount(common.actionsRemainingToday, remaining ?? 0)}
             </p>
             <Button variant="outline" onClick={handleReset}>
               {dict.startNewMatch}

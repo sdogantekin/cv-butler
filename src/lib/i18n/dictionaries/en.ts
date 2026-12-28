@@ -5,7 +5,10 @@ export const en = {
     logOut: "Log out",
     openOnGithub: "View on GitHub",
     getStartedFree: "Get Started Free",
-    actionsRemainingToday: "{count} action(s) remaining today",
+    actionsRemainingToday: {
+      one: "{count} action remaining today",
+      other: "{count} actions remaining today",
+    },
   },
   // Keyed by ApiErrorCode (src/lib/api-errors.ts) — every API route error
   // response is built from this, never a hardcoded English string.
@@ -288,11 +291,17 @@ export const en = {
         problem: "Problem",
         check: "Check",
         readText: "Read the text",
-        showInText: "Show in text ({count} lines)",
+        showInText: {
+          one: "Show in text ({count} line)",
+          other: "Show in text ({count} lines)",
+        },
         showAll: "Show all {count} lines",
         showFewer: "Show fewer",
         back: "Back to finding",
-        showing: "Showing {count} affected lines: {title}",
+        showing: {
+          one: "Showing {count} affected line: {title}",
+          other: "Showing {count} affected lines: {title}",
+        },
         goToFinding: "Go to finding: {title}",
         affected: "Affected by: {title}.",
         cleanList: "No problems found in ({count})",
