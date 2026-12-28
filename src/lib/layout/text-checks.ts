@@ -119,7 +119,7 @@ function lowerForms(value: string): string[] {
   return [text.toLocaleLowerCase("en"), text.toLocaleLowerCase("tr")];
 }
 
-function headingKey(line: string): keyof typeof HEADINGS | null {
+export function headingKey(line: string): keyof typeof HEADINGS | null {
   const spaced = LETTER_SPACED.test(line);
   for (const form of lowerForms(line)) {
     const head = form.split(":")[0].split(/\s*(?:&|\/|\band\b|\bund\b|\bve\b)\s*/)[0].trim();

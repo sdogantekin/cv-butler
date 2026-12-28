@@ -1,6 +1,6 @@
 import { getDocument, OPS } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { extractPdfPages, joinPdfPages } from "@/lib/parsers/pdf";
-import { findColumns, findInterleaving, type Segment } from "./columns";
+import { findColumns, judgeColumns, type Segment } from "./columns";
 import type { LayoutFinding, LayoutLocation, LayoutReport } from "./schema";
 import { checkDates, checkGlyphs, checkHeadings, finding, type TextLine } from "./text-checks";
 
@@ -129,20 +129,21 @@ export async function analyzePdf(buffer: Buffer): Promise<LayoutReport> {
   });
 
   // Lines to point at, kept apart so a "fail" only marks the mixed ones.
-  const mixedAt: LayoutLocation[] = [];
-  const columnAt: LayoutLocation[] = [];
-  let columnPages = 0;
-  let interleaved = false;
+  const failAt: LayoutLocation[] = [];
+  const warnAt: LayoutLocation[] = [];
+  let status = "pass" as "pass" | "warn" | "fail";
+  let sideBySide = false;
   pages.forEach((page, i) => {
-    const columns = findColumns(page.segments);
-    if (!columns) return;
-    columnPages++;
-    const result = findInterleaving(pageRanges[i].own, columns);
-    interleaved ||= result.interleaved;
-    const target = result.interleaved ? mixedAt : columnAt;
-    target.push(
-      ...result.lines.map((line) => ({ page: i + 1, line: Math.max(0, pageRanges[i].start + line) })),
-    );
+    for (const columns of findColumns(page.segments)) {
+      sideBySide = true;
+      const verdict = judgeColumns(pageRanges[i].own, columns);
+      if (verdict.status === "pass") continue;
+      if (verdict.status === "fail") status = "fail";
+      else if (status === "pass") status = "warn";
+      (verdict.status === "fail" ? failAt : warnAt).push(
+        ...verdict.lines.map((line) => ({ page: i + 1, line: Math.max(0, pageRanges[i].start + line) })),
+      );
+    }
   });
 
   const imageCount = pages.reduce((sum, page) => sum + page.images, 0);
@@ -151,11 +152,11 @@ export async function analyzePdf(buffer: Buffer): Promise<LayoutReport> {
   const chars = extractedText.replace(/\s+/g, "").length;
 
   const findings: LayoutFinding[] = [
-    !columnPages
-      ? finding("multi_column", "pass", "Single column.")
-      : interleaved
-        ? finding("multi_column", "fail", "Columns are mixed or read out of order in the extracted text.", mixedAt)
-        : finding("multi_column", "warn", "Multiple columns, each read in order.", columnAt),
+    status === "fail"
+      ? finding("multi_column", "fail", "Columns are mixed or read out of order in the extracted text.", failAt)
+      : status === "warn"
+        ? finding("multi_column", "warn", "Multiple columns; check that they read in order.", warnAt)
+        : finding("multi_column", "pass", sideBySide ? "Side-by-side rows, read in order." : "Single column."),
     // Borderless tables can't be seen, so without a grid there is nothing to say.
     ...(gridPage
       ? [{ ...finding("tables", "warn", `Ruled grid on page ${gridPage}.`), page: gridPage }]

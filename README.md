@@ -84,6 +84,15 @@ The layout analyzer reads the uploaded file itself. A serious problem (columns m
 
 Known limits: a year-like number without a thousands separator ("2000 users") is not counted as a metric, technology versions are recognised from a short list, and borderless tables and vector icons in PDFs are not detected.
 
+Column detection works from text positions, so it can be wrong. Known misses:
+
+- A sidebar that shares line spacing with the main text and has no recognised headings can pass even when it is mixed in, if it has at most eight lines, or if it has less text than the main column and reads like labels (three or more date ranges, or mostly dates, places, headings or "Label:" lines).
+- In a single column, headings all drawn before their content are not detected.
+- A sidebar whose headings are not recognised (another language, "My Toolbox") is only warned about, never failed, when it lines up with the main text.
+- Two short headed sections side by side ("Skills | Languages") are only warned about. Columns with fewer than four lines on a side are not seen at all.
+- A label and value table without colons or dates, read column by column, can pass.
+- A row layout with one or two jobs whose dates are separated is only warned about, as is a label that splits a wrapped sentence unless the continuation starts with a capital letter, which passes.
+
 **Matching is LLM-driven with a deterministic assist.** Semantic fit (a candidate can satisfy a requirement under different wording) is inherently a judgment call, so the `match` node's LLM call scores six dimensions: Skills, Experience, Education, Domain Fit, Seniority Fit, and Culture Fit (weights in `src/lib/scoring/match-weighting.ts`). A deterministic keyword-overlap computation (`src/lib/scoring/keyword-overlap.ts`) is fed into the prompt as grounding evidence, and `overallScore` is again a weighted average computed in code. Language/location requirements stated in the job description are extracted as separate `hardConstraints` (met/not-met) rather than blended into a dimension score — an unmet constraint caps the overall score, since it's typically a dealbreaker regardless of skills fit. Culture Fit can optionally be enriched with a real web search about the target company — see [Company search enrichment](#company-search-enrichment-optional-off-by-default).
 
 **LLM provider is a `.env` switch, not a code change.** `src/lib/llm/provider.ts` exposes one `getChatModel()` factory that every node calls; it switches on `LLM_PROVIDER` across five LangChain provider wrappers — `anthropic` (default), `qwen`, `openai`, `deepseek`, `gemini` (the latter three via `ChatOpenAI`'s OpenAI-compatible client, except `gemini` which uses `ChatGoogleGenerativeAI`). Nodes use `.withStructuredOutput(zodSchema)` so the LLM's response is parsed straight into a validated Zod type — no manual JSON parsing.
