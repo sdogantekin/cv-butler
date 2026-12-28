@@ -11,13 +11,19 @@ import { copywriterNode } from "@/lib/graph/nodes/copywriter";
 import { getLocale } from "@/lib/i18n/locale-cookie";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { errorResponse } from "@/lib/api-errors";
+import { env } from "@/lib/env";
+import { withLlmDeadline } from "@/lib/llm/deadline";
+
+// Longer than the LLM time limit, so that limit is hit first. Vercel's Hobby
+// plan allows up to 300 seconds.
+export const maxDuration = 180;
 
 // Thin route: auth -> validate -> rate-limit -> extract -> write -> persist
 // -> respond. Mirrors /api/analyze/match-upload: calls the extract node
 // standalone (no LLM score/match call) so a cover letter still bills only 1
 // daily action. Job description text is optional here — its presence is
 // exactly what selects the General vs. Targeted variant.
-export async function POST(request: Request) {
+async function handle(request: Request) {
   const locale = await getLocale();
   const dict = getDictionary(locale);
 
@@ -103,3 +109,5 @@ export async function POST(request: Request) {
     remaining: rateLimit.remaining,
   });
 }
+
+export const POST = withLlmDeadline(handle, env.LLM_TIMEOUT_SECONDS);

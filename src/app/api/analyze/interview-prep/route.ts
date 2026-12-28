@@ -16,12 +16,18 @@ import { interviewPrepGraph } from "@/lib/graph/interview";
 import { getLocale } from "@/lib/i18n/locale-cookie";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { errorResponse } from "@/lib/api-errors";
+import { env } from "@/lib/env";
+import { withLlmDeadline } from "@/lib/llm/deadline";
+
+// Longer than the LLM time limit, so that limit is hit first. Vercel's Hobby
+// plan allows up to 300 seconds.
+export const maxDuration = 180;
 
 // Thin route: auth -> validate -> rate-limit -> extract -> interview graph ->
 // persist -> respond. Mirrors /api/analyze/cover-letter: the extract node
 // runs standalone, and the multi-agent interview graph is invoked once, so
 // the whole run bills a single daily action.
-export async function POST(request: Request) {
+async function handle(request: Request) {
   const locale = await getLocale();
   const dict = getDictionary(locale);
 
@@ -118,3 +124,5 @@ export async function POST(request: Request) {
     remaining: rateLimit.remaining,
   });
 }
+
+export const POST = withLlmDeadline(handle, env.LLM_TIMEOUT_SECONDS);

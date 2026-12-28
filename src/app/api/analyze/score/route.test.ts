@@ -16,6 +16,7 @@ vi.mock("@/db", () => ({
     }),
   },
 }));
+vi.mock("@/lib/env", () => ({ env: {} }));
 vi.mock("@/db/schema", () => ({ resumes: {}, analyses: {} }));
 vi.mock("@/lib/i18n/locale-cookie", () => ({ getLocale: async () => "en" }));
 vi.mock("@/lib/rate-limit", () => ({

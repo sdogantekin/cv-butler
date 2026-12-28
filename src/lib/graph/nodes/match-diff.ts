@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { llmCallOptions } from "@/lib/llm/deadline";
 import { getChatModel } from "@/lib/llm/provider";
 import { type JdMatchResult, type MatchDiffResult, MatchDiffResultSchema } from "@/lib/schemas/analysis";
 import type { Locale } from "@/lib/i18n/locales";
@@ -68,6 +69,7 @@ export async function matchDiffNode(input: {
     const model = getChatModel().withStructuredOutput(MatchDiffLlmOutputSchema);
     const { resolved, stillOpen, newIssues } = await model.invoke(
       buildMatchDiffPrompt(input.before, input.after, input.locale),
+      llmCallOptions(),
     );
     const matchDiff = MatchDiffResultSchema.parse({
       ...computeMatchScoreDeltas(input.before, input.after),

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { llmCallOptions } from "@/lib/llm/deadline";
 import { getChatModel } from "@/lib/llm/provider";
 import { RecommendationSchema } from "@/lib/schemas/analysis";
 import type { GraphStateType } from "../state";
@@ -51,6 +52,7 @@ Job match:
 ${JSON.stringify(state.jdMatch)}
 
 ${buildOutputLanguageInstruction(state.locale)}`,
+      llmCallOptions(),
     );
     const { recommendations } = output;
     const rawSummary = (output as { summary?: unknown }).summary;

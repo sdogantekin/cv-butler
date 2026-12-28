@@ -1,3 +1,4 @@
+import { llmCallOptions } from "@/lib/llm/deadline";
 import { getChatModel } from "@/lib/llm/provider";
 import { buildOutputLanguageInstruction } from "../nodes/output-language";
 import { InterviewBriefSchema } from "./brief";
@@ -43,7 +44,7 @@ ${state.interviewerText}
 `
     : ""
 }
-${buildOutputLanguageInstruction(state.locale)}`);
+${buildOutputLanguageInstruction(state.locale)}`, llmCallOptions());
     return { brief };
   } catch (err) {
     return { errors: [`analyst: ${err instanceof Error ? err.message : String(err)}`] };

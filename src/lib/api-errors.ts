@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { llmTimedOut } from "@/lib/llm/deadline";
 import type { Dictionary } from "@/lib/i18n/get-dictionary";
 
 // Every localized error an API route can return. Zod schemas (see
@@ -24,6 +25,7 @@ export const API_ERROR_CODES = [
   "comparison_failed",
   "generation_failed",
   "interview_prep_failed",
+  "timed_out",
 ] as const;
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
@@ -48,7 +50,12 @@ export function errorResponse(
   status: number,
   extra?: Record<string, unknown>,
 ) {
-  const resolved = isApiErrorCode(code) ? code : "invalid_request";
+  let resolved: ApiErrorCode = isApiErrorCode(code) ? code : "invalid_request";
+  // A 502 after the time limit passed is our own cut-off, so say that instead.
+  if (status === 502 && llmTimedOut()) {
+    resolved = "timed_out";
+    status = 504;
+  }
   const { details, ...rest } = extra ?? {};
   if (Array.isArray(details) && details.length > 0) {
     console.error(`[api] ${resolved} (${status}):`, details.map((d) => summarizeErrorDetail(String(d))).join(" | "));

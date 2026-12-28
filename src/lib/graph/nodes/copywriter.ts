@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { llmCallOptions } from "@/lib/llm/deadline";
 import { getChatModel } from "@/lib/llm/provider";
 import { CoverLetterResultSchema, type CoverLetterResult } from "@/lib/schemas/analysis";
 import type { ParsedResume } from "@/lib/schemas/resume";
@@ -124,6 +125,7 @@ export async function copywriterNode(input: {
     const model = getChatModel().withStructuredOutput(CopywriterLlmOutputSchema);
     const { letterText } = await model.invoke(
       buildCopywriterPrompt(input.parsedResume, input.jobDescriptionText, input.locale),
+      llmCallOptions(),
     );
     const coverLetter = CoverLetterResultSchema.parse({
       variant: input.jobDescriptionText ? "targeted" : "general",

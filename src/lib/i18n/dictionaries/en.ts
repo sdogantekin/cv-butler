@@ -32,6 +32,7 @@ export const en = {
     comparison_failed: "Something went wrong while comparing your resumes.",
     generation_failed: "Something went wrong while generating your cover letter.",
     interview_prep_failed: "Something went wrong while preparing your interview plan.",
+    timed_out: "The AI took too long to answer, so we stopped. This attempt didn't count towards your daily limit. Please try again.",
   },
   severity: {
     critical: "Critical",

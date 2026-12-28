@@ -1,3 +1,4 @@
+import { llmCallOptions } from "@/lib/llm/deadline";
 import { getChatModel } from "@/lib/llm/provider";
 import { ParsedResumeSchema } from "@/lib/schemas/resume";
 import type { GraphStateType } from "../state";
@@ -29,6 +30,7 @@ Do not fabricate any information (company names, titles, dates, degrees, skills,
 Resume text:
 
 ${state.resumeText}`,
+      llmCallOptions(),
     );
     return { parsedResume };
   } catch (err) {

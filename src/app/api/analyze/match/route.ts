@@ -11,11 +11,17 @@ import { graph } from "@/lib/graph";
 import { getLocale } from "@/lib/i18n/locale-cookie";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { errorResponse } from "@/lib/api-errors";
+import { env } from "@/lib/env";
+import { withLlmDeadline } from "@/lib/llm/deadline";
+
+// Longer than the LLM time limit, so that limit is hit first. Vercel's Hobby
+// plan allows up to 300 seconds.
+export const maxDuration = 180;
 
 // Thin route: auth -> validate -> rate-limit -> graph invoke -> persist -> respond.
 // Invokes the graph with an already-parsed resume, so it skips extract/score
 // entirely (no wasted LLM call, no re-billing that action).
-export async function POST(request: Request) {
+async function handle(request: Request) {
   const locale = await getLocale();
   const dict = getDictionary(locale);
 
@@ -72,3 +78,5 @@ export async function POST(request: Request) {
     remaining: rateLimit.remaining,
   });
 }
+
+export const POST = withLlmDeadline(handle, env.LLM_TIMEOUT_SECONDS);

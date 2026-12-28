@@ -274,6 +274,7 @@ Good to know:
 
 - Every node relies on structured output (`.withStructuredOutput(zodSchema)`). Smaller local models can fail schema-conforming output more often than Claude, so you may occasionally see an "analysis failed" error.
 - Qwen3 models have a "thinking" mode that can add latency.
+- A request stops waiting for the model after 150 seconds. If your machine is slower, set `LLM_TIMEOUT_SECONDS` in `.env.local`.
 - Local mode only applies to self-hosted runs; a hosted deployment (e.g. Vercel) can't reach your machine's Ollama.
 
 ### Interview preparation lookups

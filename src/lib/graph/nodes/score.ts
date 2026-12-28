@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { llmCallOptions } from "@/lib/llm/deadline";
 import { getChatModel } from "@/lib/llm/provider";
 import { AtsScoreResultSchema } from "@/lib/schemas/analysis";
 import type { ParsedResume } from "@/lib/schemas/resume";
@@ -72,7 +73,7 @@ export async function scoreNode(state: GraphStateType): Promise<Partial<GraphSta
     const layout = state.layoutReport;
     const deterministic = runDeterministicAtsChecks(state.parsedResume, layout);
     const model = getChatModel().withStructuredOutput(outputSchema(deterministic.map((c) => c.name)));
-    const llmOutput = await model.invoke(buildAtsPrompt(state.parsedResume, deterministic, state.locale));
+    const llmOutput = await model.invoke(buildAtsPrompt(state.parsedResume, deterministic, state.locale), llmCallOptions());
 
     const categories = deterministic.map((category) => {
       const matched = llmOutput.categoryFeedback.find((f) => f.name === category.name);

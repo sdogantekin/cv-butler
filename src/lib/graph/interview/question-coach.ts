@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { llmCallOptions } from "@/lib/llm/deadline";
 import { getChatModel } from "@/lib/llm/provider";
 import { INTERVIEW_QUESTION_CATEGORIES, InterviewQuestionSchema } from "@/lib/schemas/analysis";
 import { buildOutputLanguageInstruction } from "../nodes/output-language";
@@ -24,7 +25,7 @@ CRITICAL constraint: every company, title, number, date, or achievement you ment
 
 ${buildSharedContext(state)}
 
-${buildOutputLanguageInstruction(state.locale)}`);
+${buildOutputLanguageInstruction(state.locale)}`, llmCallOptions());
     return { likelyQuestions };
   } catch (err) {
     return { errors: [`questionCoach: ${err instanceof Error ? err.message : String(err)}`] };

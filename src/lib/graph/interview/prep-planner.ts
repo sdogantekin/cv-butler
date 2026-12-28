@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { llmCallOptions } from "@/lib/llm/deadline";
 import { getChatModel } from "@/lib/llm/provider";
 import { buildOutputLanguageInstruction } from "../nodes/output-language";
 import { buildSharedContext } from "./brief";
@@ -23,7 +24,7 @@ Never state specific facts about the company that are not in the job description
 
 ${buildSharedContext(state)}
 
-${buildOutputLanguageInstruction(state.locale)}`);
+${buildOutputLanguageInstruction(state.locale)}`, llmCallOptions());
     return { reviewBeforeInterview, tips };
   } catch (err) {
     return { errors: [`prepPlanner: ${err instanceof Error ? err.message : String(err)}`] };

@@ -33,6 +33,7 @@ export const tr: Dictionary = {
     comparison_failed: "Özgeçmişleriniz karşılaştırılırken bir şeyler ters gitti.",
     generation_failed: "Ön yazınız oluşturulurken bir şeyler ters gitti.",
     interview_prep_failed: "Mülakat planınız hazırlanırken bir şeyler ters gitti.",
+    timed_out: "Yapay zekâ çok uzun süre yanıt vermediği için işlemi durdurduk. Bu deneme günlük hakkınızdan düşülmedi. Lütfen tekrar deneyin.",
   },
   severity: {
     critical: "Kritik",

@@ -33,6 +33,7 @@ export const de: Dictionary = {
     comparison_failed: "Beim Vergleichen Ihrer Lebensläufe ist etwas schiefgelaufen.",
     generation_failed: "Beim Erstellen Ihres Anschreibens ist etwas schiefgelaufen.",
     interview_prep_failed: "Beim Erstellen Ihres Interviewplans ist etwas schiefgelaufen.",
+    timed_out: "Die KI hat zu lange für die Antwort gebraucht, deshalb haben wir abgebrochen. Dieser Versuch zählt nicht zu Ihrem Tageslimit. Bitte versuchen Sie es erneut.",
   },
   severity: {
     critical: "Kritisch",

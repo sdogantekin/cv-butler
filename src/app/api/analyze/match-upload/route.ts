@@ -13,13 +13,19 @@ import { graph } from "@/lib/graph";
 import { getLocale } from "@/lib/i18n/locale-cookie";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { errorResponse } from "@/lib/api-errors";
+import { env } from "@/lib/env";
+import { withLlmDeadline } from "@/lib/llm/deadline";
+
+// Longer than the LLM time limit, so that limit is hit first. Vercel's Hobby
+// plan allows up to 300 seconds.
+export const maxDuration = 180;
 
 // Thin route: auth -> validate -> rate-limit -> extract -> match -> persist -> respond.
 // Lets Job Matching start from a resume file directly, with no prior ATS
 // score run needed, while still billing only 1 daily action: it calls the
 // extract node standalone (no LLM score call) instead of routing through the
 // full score pipeline the way /api/analyze/score does.
-export async function POST(request: Request) {
+async function handle(request: Request) {
   const locale = await getLocale();
   const dict = getDictionary(locale);
 
@@ -148,3 +154,5 @@ export async function POST(request: Request) {
     remaining: rateLimit.remaining,
   });
 }
+
+export const POST = withLlmDeadline(handle, env.LLM_TIMEOUT_SECONDS);

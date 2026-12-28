@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { llmCallOptions } from "@/lib/llm/deadline";
 import { getChatModel } from "@/lib/llm/provider";
 import { QuestionToAskSchema } from "@/lib/schemas/analysis";
 import { buildOutputLanguageInstruction } from "../nodes/output-language";
@@ -26,7 +27,7 @@ Never state facts about the company that are not in the job description or the w
 
 ${buildSharedContext(state)}
 
-${buildOutputLanguageInstruction(state.locale)}`);
+${buildOutputLanguageInstruction(state.locale)}`, llmCallOptions());
     return { questionsToAsk };
   } catch (err) {
     return { errors: [`askBackAdvisor: ${err instanceof Error ? err.message : String(err)}`] };

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { llmCallOptions } from "@/lib/llm/deadline";
 import { getChatModel } from "@/lib/llm/provider";
 import { GapSchema, JdMatchResultSchema, MATCH_DIMENSION_NAMES } from "@/lib/schemas/analysis";
 import type { ParsedResume } from "@/lib/schemas/resume";
@@ -112,6 +113,7 @@ export async function matchNode(state: GraphStateType): Promise<Partial<GraphSta
         companySearch,
         state.locale,
       ),
+      llmCallOptions(),
     );
 
     const overallScore = applyHardConstraintCap(computeOverallMatchScore(dimensions), hardConstraints);

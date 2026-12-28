@@ -1,5 +1,6 @@
 import { createEnv } from "@t3-oss/env-nextjs";
 import { z } from "zod";
+import { DEFAULT_LLM_TIMEOUT_SECONDS } from "./llm/timeout-default";
 
 export const env = createEnv({
   server: {
@@ -23,6 +24,10 @@ export const env = createEnv({
     DEEPSEEK_MODEL: z.string().optional(),
     GEMINI_API_KEY: z.string().optional(),
     GEMINI_MODEL: z.string().optional(),
+
+    // How long one request may spend on LLM calls. On Vercel it has to stay below
+    // the routes' maxDuration (180); a slow local model may need more.
+    LLM_TIMEOUT_SECONDS: z.coerce.number().positive().default(DEFAULT_LLM_TIMEOUT_SECONDS),
 
     SQLITE_DB_PATH: z.string().default("./local.db"),
     // Unset (local default) -> SQLite via SQLITE_DB_PATH. Set (e.g. injected
