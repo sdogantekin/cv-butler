@@ -1,6 +1,6 @@
 import { getDocument, OPS } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { extractPdfPages, joinPdfPages } from "@/lib/parsers/pdf";
-import { findColumns, judgeColumns, type Segment } from "./columns";
+import { cutOffHeadings, findColumns, judgeColumns, type Segment } from "./columns";
 import type { LayoutFinding, LayoutLocation, LayoutReport } from "./schema";
 import { checkDates, checkGlyphs, checkHeadings, finding, type TextLine } from "./text-checks";
 
@@ -134,6 +134,7 @@ export async function analyzePdf(buffer: Buffer): Promise<LayoutReport> {
   let status = "pass" as "pass" | "warn" | "fail";
   let sideBySide = false;
   pages.forEach((page, i) => {
+    const cutOff = cutOffHeadings(pageRanges[i].own, page.segments);
     for (const columns of findColumns(page.segments)) {
       sideBySide = true;
       const verdict = judgeColumns(pageRanges[i].own, columns);
@@ -141,7 +142,7 @@ export async function analyzePdf(buffer: Buffer): Promise<LayoutReport> {
       if (verdict.status === "fail") status = "fail";
       else if (status === "pass") status = "warn";
       (verdict.status === "fail" ? failAt : warnAt).push(
-        ...verdict.lines.map((line) => ({ page: i + 1, line: Math.max(0, pageRanges[i].start + line) })),
+        ...(verdict.status === "fail" && cutOff.length ? cutOff : verdict.lines).map((line) => ({ page: i + 1, line: Math.max(0, pageRanges[i].start + line) })),
       );
     }
   });

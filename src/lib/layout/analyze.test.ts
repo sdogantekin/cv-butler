@@ -4,6 +4,7 @@ import pkg from "../../../package.json";
 import { MAX_DOCX_UNZIPPED_BYTES, MAX_DOCX_XML_BYTES } from "@/lib/parsers/docx-zip";
 import { analyzeResumeLayout } from "./analyze";
 import { CASES, trackedHeadingPdf } from "./cases";
+import { cutOffHeadings } from "./columns";
 import { docx, DOCX_MIME, PDF_MIME } from "./fixtures";
 import type { LayoutReport } from "./schema";
 
@@ -21,6 +22,24 @@ describe("layout analyzer fixtures", () => {
   it.each(CASES)("$name", async ({ build, mime, expected }) => {
     const report = await analyzeResumeLayout(await build(), mime);
     expect(problems(report)).toEqual(JSON.parse(JSON.stringify(expected)));
+  });
+});
+
+describe("cutOffHeadings", () => {
+  const at = (text: string, y: number) => ({ text, x: 40, y, width: 80 });
+
+  it("picks stacked headings, but not one that sits above its own text", () => {
+    const segments = [
+      at("C O N T A C T", 120), at("S K I L L S", 600), at("L A N G U A G E S", 450), at("555 0100", 578),
+      at("W O R K E X P E R I E N C E", 300), at("E D U C A T I O N", 80), at("P R O F I L E", 660), at("Product leader", 634),
+    ];
+    const lines = segments.map((s) => s.text);
+    expect(cutOffHeadings(lines, segments)).toEqual([0, 1, 2, 4, 5]);
+  });
+
+  it("ignores a heading or two in their usual place", () => {
+    const segments = [at("Experience", 600), at("Analyst, Acme", 580), at("Skills", 300), at("SQL", 280)];
+    expect(cutOffHeadings(segments.map((s) => s.text), segments)).toEqual([]);
   });
 });
 

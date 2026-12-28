@@ -111,7 +111,7 @@ const STOPWORDS = new Set([
   "ve", "ile", "için", "bir", "olarak",
 ]);
 
-const LETTER_SPACED = /^\s*(?:\p{L}\s+){4,}\p{L}\s*:?\s*$/u;
+export const LETTER_SPACED = /^\s*(?:\p{L}\s+){4,}\p{L}\s*:?\s*$/u;
 
 // Both casings, because Turkish I/İ and English I/i lowercase differently.
 function lowerForms(value: string): string[] {

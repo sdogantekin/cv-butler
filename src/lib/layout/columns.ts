@@ -1,5 +1,5 @@
 // Finds side-by-side columns from text positions on one PDF page.
-import { DATE_LIKE, headingKey, isSectionHeading } from "./text-checks";
+import { DATE_LIKE, headingKey, isSectionHeading, LETTER_SPACED } from "./text-checks";
 
 export type Segment = { text: string; x: number; y: number; width: number };
 
@@ -35,6 +35,8 @@ const BLOCK_GAP_FACTOR = 1.3;
 const MIN_BLOCKS = 3;
 // A label further than this from its value in the text has lost it.
 const MAX_LINK_LINES = 5;
+// A heading's own text starts at most this far below it.
+const CONTENT_GAP = 48;
 
 // Whitespace that separates a page header from the columns under it.
 const HEADER_GAP = 40;
@@ -296,4 +298,26 @@ export function judgeColumns(lines: string[], columns: Columns): ColumnVerdict {
   }
   // Level lines alone don't prove a row layout.
   return short ? { status: "pass", lines: all } : warn();
+}
+
+// Headings stacked together in the text because they were drawn apart from
+// their content. A "fail" points at these instead of at the lines around them.
+// It only chooses what to highlight, never the status.
+export function cutOffHeadings(lines: string[], segments: Segment[]): number[] {
+  const isHeading = (line: string) => isSectionHeading(line) || LETTER_SPACED.test(line);
+  const on = (line: string) => segments.filter((s) => s.text.trim() && squash(line).startsWith(squash(s.text)));
+  // The last heading of a stack may still sit right above its own text.
+  const keepsContent = (heading: string, next: string) =>
+    on(heading).some((h) => on(next).some((n) => h.y - n.y > SAME_BASELINE && h.y - n.y <= CONTENT_GAP));
+
+  const found: number[] = [];
+  for (let start = 0, end = 0; start < lines.length; start = end + 1) {
+    end = start;
+    if (!isHeading(lines[start])) continue;
+    while (end + 1 < lines.length && isHeading(lines[end + 1])) end++;
+    if (end - start + 1 < MIN_RUN) continue;
+    const last = end + 1 < lines.length && keepsContent(lines[end], lines[end + 1]) ? end - 1 : end;
+    for (let i = start; i <= last; i++) found.push(i);
+  }
+  return found;
 }
