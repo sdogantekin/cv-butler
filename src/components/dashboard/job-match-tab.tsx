@@ -197,22 +197,24 @@ export function JobMatchTab({
             <ResumeDropzone file={file} onFileChange={setFile} dict={dropzoneDict} />
             <div className="rounded-xl border border-dashed p-8">
               <div className="mb-6">
-                <div className="mb-2 text-sm font-semibold">
+                <label htmlFor="job-company-name" className="mb-2 block text-sm font-semibold">
                   {dict.companyNameLabel}{" "}
                   <span className="text-xs font-medium text-muted-foreground">{dict.companyNameOptional}</span>
-                </div>
+                </label>
                 <Input
+                  id="job-company-name"
                   placeholder={dict.companyNamePlaceholder}
                   value={companyName}
                   onChange={(e) => setCompanyName(e.target.value)}
                 />
               </div>
               <div>
-                <div className="mb-2 text-sm font-semibold">
+                <label htmlFor="job-description" className="mb-2 block text-sm font-semibold">
                   {dict.jobDescriptionLabel}{" "}
                   <span className="text-xs font-medium text-muted-foreground">{dict.jobDescriptionRequired}</span>
-                </div>
+                </label>
                 <Textarea
+                  id="job-description"
                   rows={5}
                   placeholder={dict.jobDescriptionPlaceholder}
                   value={jobDescriptionText}

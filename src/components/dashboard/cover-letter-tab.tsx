@@ -98,12 +98,14 @@ export function CoverLetterTab({
         <form onSubmit={handleSubmit} className="flex flex-col gap-9">
           <ResumeDropzone file={file} onFileChange={setFile} dict={dropzoneDict} />
           <div className="rounded-xl border border-dashed p-8">
-            <div className="mb-2 text-sm font-semibold">
+            <label htmlFor="cover-job-description" className="mb-2 block text-sm font-semibold">
               {dict.jobDescriptionLabel}{" "}
               <span className="text-xs font-medium text-muted-foreground">{dict.jobDescriptionOptional}</span>
-            </div>
-            <p className="mb-3 text-xs text-muted-foreground">{dict.jobDescriptionHint}</p>
+            </label>
+            <p id="cover-job-description-hint" className="mb-3 text-xs text-muted-foreground">{dict.jobDescriptionHint}</p>
             <Textarea
+              id="cover-job-description"
+              aria-describedby="cover-job-description-hint"
               rows={5}
               placeholder={dict.jobDescriptionPlaceholder}
               value={jobDescriptionText}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { getResumeFileError } from "@/lib/resume-file-check";
@@ -17,6 +17,7 @@ export function ResumeDropzone({
   dict: Dictionary["resumeDropzone"];
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const inputId = useId();
   const [isDragging, setIsDragging] = useState(false);
 
   // The picker and drop share this, so both enforce the same rules.
@@ -58,12 +59,15 @@ export function ResumeDropzone({
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
     >
-      <div className="mb-2 text-sm font-semibold">{dict.title}</div>
+      <label htmlFor={inputId} className="mb-2 block text-sm font-semibold">
+        {dict.title}
+      </label>
       <p className="mb-4 text-xs text-muted-foreground">{dict.subtitle}</p>
       <Button type="button" variant="outline" onClick={() => inputRef.current?.click()}>
         {dict.uploadButton}
       </Button>
       <input
+        id={inputId}
         ref={inputRef}
         type="file"
         accept=".pdf,.docx"

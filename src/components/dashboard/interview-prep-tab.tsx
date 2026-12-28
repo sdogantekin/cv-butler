@@ -140,11 +140,12 @@ export function InterviewPrepTab({
         <form onSubmit={handleSubmit} className="flex flex-col gap-9">
           <ResumeDropzone file={file} onFileChange={setFile} dict={dropzoneDict} />
           <div className="rounded-xl border border-dashed p-8">
-            <div className="mb-2 text-sm font-semibold">
+            <label htmlFor="interview-job-description" className="mb-2 block text-sm font-semibold">
               {dict.jobDescriptionLabel}{" "}
               <span className="text-xs font-medium text-muted-foreground">{dict.jobDescriptionRequired}</span>
-            </div>
+            </label>
             <Textarea
+              id="interview-job-description"
               rows={5}
               placeholder={dict.jobDescriptionPlaceholder}
               value={jobDescriptionText}
@@ -152,12 +153,14 @@ export function InterviewPrepTab({
             />
           </div>
           <div className="rounded-xl border border-dashed p-8">
-            <div className="mb-2 text-sm font-semibold">
+            <label htmlFor="interviewer-details" className="mb-2 block text-sm font-semibold">
               {dict.interviewerLabel}{" "}
               <span className="text-xs font-medium text-muted-foreground">{dict.interviewerOptional}</span>
-            </div>
-            <p className="mb-3 text-xs text-muted-foreground">{dict.interviewerNotice}</p>
+            </label>
+            <p id="interviewer-details-hint" className="mb-3 text-xs text-muted-foreground">{dict.interviewerNotice}</p>
             <Textarea
+              id="interviewer-details"
+              aria-describedby="interviewer-details-hint"
               rows={3}
               placeholder={dict.interviewerPlaceholder}
               value={interviewerDetails}
