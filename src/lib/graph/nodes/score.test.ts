@@ -40,6 +40,8 @@ const resume = (description: string): ParsedResume => ({
   education: [{ institution: "Example University", degree: "BSc", field: null, startDate: "2013", endDate: "2017" }],
   skills: ["Discovery", "SQL"],
   languages: [],
+  certifications: [],
+  otherSections: [],
   location: null,
 });
 const EXCELLENT = resume("Led a team of 5 engineers and cut onboarding time by 30% for 12,000 users.");

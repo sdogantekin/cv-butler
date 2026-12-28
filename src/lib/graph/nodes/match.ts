@@ -9,6 +9,7 @@ import { applyHardConstraintCap, computeOverallMatchScore } from "@/lib/scoring/
 import type { Locale } from "@/lib/i18n/locales";
 import type { GraphStateType } from "../state";
 import { buildOutputLanguageInstruction } from "./output-language";
+import { RESUME_SECTIONS_NOTE } from "./resume-sections";
 
 const JdMatchLlmOutputSchema = z.object({
   dimensions: z
@@ -65,6 +66,8 @@ For Culture Fit specifically, be conservative: compare EXPLICIT signals only. On
   }
 
 Separately, scan the job description for any EXPLICIT language-proficiency or location/residency requirements (e.g. "German C1", "must be based in EMEA", "on-site in Berlin"). For each one you find, compare it against the candidate's languages/location fields below and report whether it is met. Return an empty hardConstraints array if the job description states none — never invent a constraint that isn't actually there. Do NOT attempt to evaluate work authorization, citizenship, or visa status — that is out of scope; do not infer it from any field.
+
+${RESUME_SECTIONS_NOTE}
 
 ## Grounding evidence: literal keyword overlap (computed deterministically, for reference only — not the final word on skill match, since it only catches exact-text matches)
 

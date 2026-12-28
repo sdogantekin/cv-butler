@@ -16,7 +16,7 @@ const report = (findings: Omit<LayoutFinding, "evidence">[]): LayoutReport => ({
 const copy = getDictionary("en").dashboard.atsReview.layout;
 const resume = {
   fullName: "Jane Example", email: null, phone: null, summary: null,
-  experience: [], education: [], skills: [], languages: [], location: null,
+  experience: [], education: [], skills: [], languages: [], certifications: [], otherSections: [], location: null,
 };
 const panel = (text: string | null, view: ReturnType<typeof buildLayoutView> | null) =>
   renderToStaticMarkup(

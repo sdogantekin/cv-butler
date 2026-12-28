@@ -176,6 +176,12 @@ function RecognizedFields({ resume, copy }: { resume: ParsedResume; copy: Copy }
           </div>
         ))}
       </dl>
+      {resume.summary?.trim() && (
+        <div>
+          <h4 className="mb-1 font-semibold">{f.summary}</h4>
+          <p>{resume.summary}</p>
+        </div>
+      )}
       <div>
         <h4 className="mb-1 font-semibold">{f.experience}</h4>
         {resume.experience.length === 0 ? (
@@ -224,6 +230,42 @@ function RecognizedFields({ resume, copy }: { resume: ParsedResume; copy: Copy }
           </ul>
         )}
       </div>
+      {/* Not every resume has these, so a missing one is left out, not "Not found". */}
+      {resume.languages.length > 0 && (
+        <div>
+          <h4 className="mb-1 font-semibold">{f.languages}</h4>
+          <ul>
+            {resume.languages.map((l, i) => (
+              <li key={i}>{[l.language, l.proficiency].filter(Boolean).join(", ")}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {resume.certifications.length > 0 && (
+        <div>
+          <h4 className="mb-1 font-semibold">{f.certifications}</h4>
+          <ul className="flex flex-col gap-2">
+            {resume.certifications.map((c, i) => (
+              <li key={i}>
+                <div>{c.name}</div>
+                {(c.issuer || c.date) && (
+                  <div className="text-xs text-muted-foreground">{[c.issuer, c.date].filter(Boolean).join(", ")}</div>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {resume.otherSections.map((section, i) => (
+        <div key={i}>
+          <h4 className="mb-1 font-semibold">{section.heading}</h4>
+          <ul className="list-disc pl-4">
+            {section.items.map((item, j) => (
+              <li key={j}>{item}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </div>
   );
 }

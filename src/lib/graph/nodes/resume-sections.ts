@@ -1,0 +1,3 @@
+// Shared by the prompts that judge or quote the resume, so that certifications
+// and the other sections count like everything else on it.
+export const RESUME_SECTIONS_NOTE = `The resume data includes "certifications" and "otherSections" (for example publications, projects, awards or volunteering, under the headings the candidate used). They are part of the resume exactly like experience and skills. A certification or anything else the job asks for that appears there is NOT missing: never report it as a gap or tell the candidate they lack it. The same never-invent rule applies: use only what these fields state, and treat an empty list as none listed.`;

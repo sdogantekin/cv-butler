@@ -5,6 +5,7 @@ import { CoverLetterResultSchema, type CoverLetterResult } from "@/lib/schemas/a
 import type { ParsedResume } from "@/lib/schemas/resume";
 import type { Locale } from "@/lib/i18n/locales";
 import { buildOutputLanguageInstruction } from "./output-language";
+import { RESUME_SECTIONS_NOTE } from "./resume-sections";
 
 const CopywriterLlmOutputSchema = z.object({
   letterText: z.string(),
@@ -95,6 +96,8 @@ function buildCopywriterPrompt(
 ${HUMANIZER_GUIDANCE_BY_LOCALE[locale]}
 
 CRITICAL constraint: every name, company, title, number, date, or achievement you mention must come directly from the candidate's resume data below. Never invent, estimate, or embellish a fact to sound more impressive. If the job description asks for something the resume doesn't show, you may write around that gap in general terms, but never fabricate specific evidence for it.
+
+${RESUME_SECTIONS_NOTE}
 
 Write 3-4 paragraphs, roughly 250-400 words total: an opening establishing interest and fit, one or two body paragraphs connecting specific resume experience to what the role needs, and a closing. Use a standard greeting and sign-off appropriate for a formal cover letter in the target language (using the candidate's own name from the resume as the signature) — these are letter conventions, not the AI tells described above.
 

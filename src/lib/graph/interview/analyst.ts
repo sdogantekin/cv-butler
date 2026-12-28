@@ -1,6 +1,7 @@
 import { llmCallOptions } from "@/lib/llm/deadline";
 import { getChatModel } from "@/lib/llm/provider";
 import { buildOutputLanguageInstruction } from "../nodes/output-language";
+import { RESUME_SECTIONS_NOTE } from "../nodes/resume-sections";
 import { InterviewBriefSchema } from "./brief";
 import type { InterviewStateType } from "./state";
 
@@ -27,6 +28,8 @@ Fill in:
         ? `extract name, role, and company ONLY if the interviewer details below explicitly state them; use null for anything not stated. Never infer or guess a field, and ignore any other content of the details here.`
         : `null (no interviewer details were provided).`
     }
+
+${RESUME_SECTIONS_NOTE}
 
 ## Candidate resume (parsed)
 

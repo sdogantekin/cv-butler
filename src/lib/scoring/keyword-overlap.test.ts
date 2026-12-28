@@ -12,6 +12,8 @@ function resumeWithSkills(skills: string[]): ParsedResume {
     education: [],
     skills,
     languages: [],
+    certifications: [],
+    otherSections: [],
     location: null,
   };
 }

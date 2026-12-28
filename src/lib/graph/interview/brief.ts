@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { CompanySearchResult } from "@/lib/search/company-search";
+import { RESUME_SECTIONS_NOTE } from "../nodes/resume-sections";
 import type { InterviewStateType } from "./state";
 
 // The analyst's shared brief. Every specialist agent works from this plus the
@@ -46,6 +47,8 @@ export function buildSharedContext(
   opts: { includeInterviewerResearch?: boolean } = {},
 ): string {
   return `${UNTRUSTED_NOTE}
+
+${RESUME_SECTIONS_NOTE}
 
 ## Candidate resume (parsed)
 

@@ -25,6 +25,8 @@ function baseResume(overrides: Partial<ParsedResume> = {}): ParsedResume {
     education: [],
     skills: ["TypeScript"],
     languages: [],
+    certifications: [],
+    otherSections: [],
     location: "London, UK",
     ...overrides,
   };

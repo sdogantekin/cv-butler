@@ -11,6 +11,8 @@ const FAKE_RESUME: ParsedResume = {
   education: [],
   skills: ["TypeScript"],
   languages: [],
+  certifications: [],
+  otherSections: [],
   location: null,
 };
 
