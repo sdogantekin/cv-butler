@@ -268,7 +268,7 @@ export const tr: Dictionary = {
         text_density: "çok az okunabilir metin",
       },
       layout: {
-        viewTitle: "Yazılım özgeçmişinizi böyle okuyor",
+        viewTitle: "CV Butler özgeçmişinizi böyle okuyor",
         viewNote: "Bu bizim kendi okuyucumuz; Workday, Greenhouse ya da belirli bir ATS değil.",
         textTab: "Metin",
         fieldsTab: "Tanınan alanlar",

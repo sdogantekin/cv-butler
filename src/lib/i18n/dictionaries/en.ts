@@ -266,7 +266,7 @@ export const en = {
         text_density: "very little readable text",
       },
       layout: {
-        viewTitle: "What software reads from your resume",
+        viewTitle: "What CV Butler reads from your resume",
         viewNote: "This is our own reader, not Workday, Greenhouse or any specific ATS.",
         textTab: "Text",
         fieldsTab: "Recognized fields",

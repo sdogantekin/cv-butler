@@ -268,7 +268,7 @@ export const de: Dictionary = {
         text_density: "sehr wenig lesbarer Text",
       },
       layout: {
-        viewTitle: "Das liest Software aus Ihrem Lebenslauf",
+        viewTitle: "Das liest CV Butler aus Ihrem Lebenslauf",
         viewNote: "Das ist unser eigenes Lesewerkzeug, nicht Workday, Greenhouse oder ein bestimmtes ATS.",
         textTab: "Text",
         fieldsTab: "Erkannte Angaben",
