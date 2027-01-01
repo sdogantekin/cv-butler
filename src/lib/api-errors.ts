@@ -17,6 +17,7 @@ export const API_ERROR_CODES = [
   "invalid_interviewer_details",
   "invalid_request",
   "resume_not_found",
+  "record_not_found",
   "daily_limit_reached",
   "invalid_previous_match",
   "resume_parsing_failed",

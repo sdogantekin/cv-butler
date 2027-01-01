@@ -1,6 +1,6 @@
 import { eq, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { analyses } from "@/db/schema";
+import { actionUsage } from "@/db/schema";
 
 export type UserStats = {
   atsReviews: number;
@@ -8,12 +8,14 @@ export type UserStats = {
   coverLetters: number;
 };
 
+// Counted from the usage log, not from stored analyses, so deleting stored data
+// doesn't rewrite how many runs the user has made. Refunded runs aren't in it.
 export async function getUserStats(userId: string): Promise<UserStats> {
   const rows = await db
-    .select({ type: analyses.type, count: sql<number>`count(*)` })
-    .from(analyses)
-    .where(eq(analyses.userId, userId))
-    .groupBy(analyses.type);
+    .select({ type: actionUsage.actionType, count: sql<number>`count(*)` })
+    .from(actionUsage)
+    .where(eq(actionUsage.userId, userId))
+    .groupBy(actionUsage.actionType);
 
   // Postgres drivers return count(*) as a numeric string; SQLite returns a
   // real number. Number(...) normalizes both (no-op on the SQLite path).

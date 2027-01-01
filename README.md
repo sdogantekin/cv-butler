@@ -284,6 +284,7 @@ Interview Preparation reuses the same `TAVILY_API_KEY`, with the same opt-in beh
 ## Notes
 
 - Resume files (PDF/`.docx` only — no legacy `.doc`, no scanned/OCR PDFs) are parsed in memory and never persisted; only the extracted structured data is stored.
+- The **My Data** tab lists the stored resumes and results and lets the user delete one result, one resume with its results, or the whole account. The dashboard counters come from the usage log, so deleting data doesn't lower them.
 - The 3-actions/day limit is a shared pool across ATS scoring, job matching, cover letters, and interview preparation (an interview prep run, despite its several agents, counts as one; each independent match — including one that uploads its own resume via `/api/analyze/match-upload` — still consumes only 1 of the 3), reset at midnight UTC.
 - Switching LLM provider (`anthropic` / `qwen` / `openai` / `deepseek` / `gemini`) is a `.env` change (`LLM_PROVIDER`), not a code change — see [Architecture](#architecture-the-langgraph-pipeline).
 - Analytics is unset/off by default — see [Analytics](#analytics-optional-off-by-default).

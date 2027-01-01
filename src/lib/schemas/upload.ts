@@ -60,3 +60,5 @@ export const InterviewPrepRequestSchema = z.object({
     .optional()
     .transform((v) => (v ? v : undefined)),
 });
+
+export const RecordIdSchema = z.string().min(1).max(100);

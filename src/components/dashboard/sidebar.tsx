@@ -4,7 +4,7 @@ import { trackEvent } from "@/lib/analytics/provider";
 import { cn } from "@/lib/utils";
 import type { Dictionary } from "@/lib/i18n/get-dictionary";
 
-export type DashboardTab = "home" | "ats" | "job" | "cover" | "interview" | "hub";
+export type DashboardTab = "home" | "ats" | "job" | "cover" | "interview" | "hub" | "data";
 
 function initialsFor(name: string) {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -38,6 +38,7 @@ export function Sidebar({
     { tab: "cover", label: dict.coverLetterGeneration },
     { tab: "interview", label: dict.interviewPreparation },
     { tab: "hub", label: dict.learningHub },
+    { tab: "data", label: dict.myData },
   ];
 
   return (

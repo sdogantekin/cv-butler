@@ -154,7 +154,7 @@ function NotFound({ copy }: { copy: Copy }) {
   return <Badge variant="warning">{copy.fields.notFound}</Badge>;
 }
 
-function RecognizedFields({ resume, copy }: { resume: ParsedResume; copy: Copy }) {
+export function RecognizedFields({ resume, copy }: { resume: ParsedResume; copy: Copy }) {
   const f = copy.fields;
   const contact = [
     [f.name, resume.fullName],

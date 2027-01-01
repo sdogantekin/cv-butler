@@ -14,6 +14,7 @@ import {
   InterviewPrepTab,
   type InterviewPrepGenerationResult,
 } from "@/components/dashboard/interview-prep-tab";
+import { MyDataTab } from "@/components/dashboard/my-data-tab";
 import { LearningHubTab } from "@/components/dashboard/learning-hub-tab";
 import type { ScoreResult } from "@/components/analyze/upload-form";
 import type { UserStats } from "@/lib/stats";
@@ -118,6 +119,14 @@ export function DashboardShell({
             />
           )}
           {tab === "hub" && <LearningHubTab dict={dict.dashboard.learningHub} />}
+          {tab === "data" && (
+            <MyDataTab
+              locale={locale}
+              dict={dict.dashboard.myData}
+              fieldsCopy={dict.dashboard.atsReview.layout}
+              logoutAction={logoutAction}
+            />
+          )}
         </main>
       </div>
     </div>
