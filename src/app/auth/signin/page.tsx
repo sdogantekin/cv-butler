@@ -4,10 +4,12 @@ import { env } from "@/lib/env";
 import { getLocale } from "@/lib/i18n/locale-cookie";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { formatMessage } from "@/lib/i18n/format-message";
+import { getPrivacyInfo } from "@/lib/privacy";
 
 export default async function SignInPage() {
   const locale = await getLocale();
-  const dict = getDictionary(locale).auth.signIn;
+  const { auth, privacy } = getDictionary(locale);
+  const dict = auth.signIn;
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-6 px-6 py-24">
       <div className="text-center">
@@ -26,6 +28,11 @@ export default async function SignInPage() {
           {dict.continueWithGoogle}
         </Button>
       </form>
+      {getPrivacyInfo() && (
+        <a href="/privacy" className="text-sm text-muted-foreground underline">
+          {privacy.title}
+        </a>
+      )}
     </div>
   );
 }

@@ -243,6 +243,12 @@ export const companyResearchProvider = {
 
 Then in `.env.local` (or your host's env var settings): `COMPANY_RESEARCH_PROVIDER_MODULE=your-custom-provider-package`.
 
+## Privacy policy page (optional)
+
+Set `PRIVACY_OPERATOR_NAME`, `PRIVACY_OPERATOR_ADDRESS` and `PRIVACY_CONTACT_EMAIL` to publish a privacy policy at `/privacy`, linked from the landing page footer and the sign-in page. Without all three there is no page and no link, so a fork never shows another operator's details. The list of third parties follows your configuration (LLM provider, Tavily, analytics); `.env.example` lists the optional variables for hosting, database, transfer basis, supervisory authority and minimum age.
+
+The text is a template, not legal advice. Whether it is accurate and sufficient for your deployment is your responsibility as its operator.
+
 ## Running locally with Ollama and Qwen
 
 Run the whole pipeline on your own machine with an open-weight Qwen model served by [Ollama](https://ollama.com), so resume text never leaves it (as long as web search is not enabled). No code change is needed: Ollama exposes an OpenAI-compatible API, which the existing `qwen` provider already speaks. This setup has been tested end to end.

@@ -9,6 +9,7 @@ import { FinalCta } from "@/components/landing/final-cta";
 import { Footer } from "@/components/landing/footer";
 import { getLocale } from "@/lib/i18n/locale-cookie";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
+import { getPrivacyInfo } from "@/lib/privacy";
 
 export default async function Home() {
   const locale = await getLocale();
@@ -26,7 +27,7 @@ export default async function Home() {
         <Faq dict={dict.landing.faq} />
         <FinalCta dict={dict.landing.finalCta} common={dict.common} />
       </main>
-      <Footer dict={dict.landing} />
+      <Footer dict={dict.landing} privacyLabel={getPrivacyInfo() ? dict.privacy.title : null} />
     </div>
   );
 }

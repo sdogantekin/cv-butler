@@ -69,6 +69,18 @@ export const env = createEnv({
     // that haven't set a domain yet; production deployments should set this
     // to their real public URL, no trailing slash.
     SITE_URL: z.string().url().default("http://localhost:3000"),
+
+    // Who runs this deployment, shown on /privacy. The page (and the links to
+    // it) exists only when the first three are set, so a fork never publishes
+    // someone else's name. The rest fill in facts the code can't know.
+    PRIVACY_OPERATOR_NAME: z.string().optional(),
+    PRIVACY_OPERATOR_ADDRESS: z.string().optional(),
+    PRIVACY_CONTACT_EMAIL: z.string().optional(),
+    PRIVACY_HOSTING: z.string().optional(),
+    PRIVACY_DATABASE: z.string().optional(),
+    PRIVACY_TRANSFER_BASIS: z.string().optional(),
+    PRIVACY_SUPERVISORY_AUTHORITY: z.string().optional(),
+    PRIVACY_MIN_AGE: z.coerce.number().int().positive().default(16),
   },
   client: {
     // GA4 measurement ID (e.g. "G-XXXXXXXXXX"). Must live here (not in
